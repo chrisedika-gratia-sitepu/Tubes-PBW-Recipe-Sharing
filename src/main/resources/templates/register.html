@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+      
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Kotak putih (Card) pembungkus form register */
+        .register-card {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 36px 32px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Judul Register */
+        .register-card h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1c1e21;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        /* Pembungkus tiap baris input */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #1c1e21;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 14px;
+            color: #1c1e21;
+            background-color: #ffffff;
+            border: 1px solid #dadce0;
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #0d6efd;
+        }
+
+        /* psan error validasi dari server (Thymeleaf) maupun klien (JS) */
+        .error-message {
+            display: block;
+            color: #d93025;
+            font-size: 12.5px;
+            margin-top: 5px;
+        }
+
+        /* tombol register warna biru seragam dengan Login */
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background-color: #0d6efd;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 500;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-register:hover {
+            background-color: #0b5ed7;
+        }
+
+        /* Link kembali ke halaman Login */
+        .login-link {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13.5px;
+            color: #1c1e21;
+        }
+
+        .login-link a {
+            color: #0d6efd;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-card">
+        <h1>Register</h1>
+
+        <!-- form untuk mengarah ke PostMapping register  di UserController -->
+        <form id="registerForm" method="post" th:action="@{/register}" th:object="${user}" novalidate>
+            
+            <!-- input nama (disesuaikan menjadi fullName sesuai User.java) -->
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" th:field="*{fullName}" placeholder="Enter your full name" />
+                <span class="error-message" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                <span class="error-message" id="errFullName"></span>
+            </div>
+
+            <!-- input username-->
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" th:field="*{username}" placeholder="Choose a username (min. 4 chars)" />
+                <span class="error-message" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                <span class="error-message" id="errUsername"></span>
+            </div>
+
+            <!-- password -->
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" th:field="*{password}" placeholder="Create a password (min. 4 chars)" />
+                <span class="error-message" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                <span class="error-message" id="errPassword"></span>
+            </div>
+            
+            <!-- confirm password -->
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" placeholder="Repeat your password" />
+                <span class="error-message" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                <span class="error-message" id="errConfirmPassword"></span>
+            </div>
+
+            <button type="submit" class="btn-register">Register</button>
+        </form>
+
+        <!-- link navigasi ke halaman login -->
+        <div class="login-link">
+            Already have an account? <a th:href="@{/login}">Login</a>
+        </div>
+    </div>
+
+    <!-- validasi sisi klien menggunakan -->
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", function(event) {
+            let isValid = true;
+
+            // nilai setiap input
+            const fullName = document.getElementById("fullName").value.trim();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            // reset pesan error sebelumnya
+            document.getElementById("errFullName").textContent = "";
+            document.getElementById("errUsername").textContent = "";
+            document.getElementById("errPassword").textContent = "";
+            document.getElementById("errConfirmPassword").textContent = "";
+
+            // falidasi Full Name
+            if (fullName === "") {
+                document.getElementById("errFullName").textContent = "Nama lengkap tidak boleh kosong.";
+                isValid = false;
+            }
+
+            // falidasi Username minimal 4 karakter
+            if (username.length < 4) {
+                document.getElementById("errUsername").textContent = "Username minimal 4 karakter.";
+                isValid = false;
+            }
+
+            // falidasi Password minimal 4 karakter
+            if (password.length < 4) {
+                document.getElementById("errPassword").textContent = "Password minimal 4 karakter.";
+                isValid = false;
+            }
+
+            // falidasi kesamaan Password dan Confirm Password
+            if (password !== confirmPassword) {
+                document.getElementById("errConfirmPassword").textContent = "Konfirmasi password tidak cocok.";
+                isValid = false;
+            }
+
+            // jka ada yang tidak valid, tahan pengiriman form ke server
+            if (!isValid) {
+                event.preventDefault();
+            }
+        });
+    </script>
+
+</body>
+</html>
