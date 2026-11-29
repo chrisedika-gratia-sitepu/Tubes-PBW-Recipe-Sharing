@@ -32,6 +32,8 @@ dependencies {
 
     // Authentication, Authorization, Password Hashing
     // implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.security:spring-security-crypto")
+
 
     // Lombok
     compileOnly("org.projectlombok:lombok")

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Recipe Sharing</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+
+    <header>
+        <h1>Recipe Sharing App</h1>
+        <a th:href="@{/logout}" class="logout-btn">Logout</a>
+    </header>
+
+    <main>
+        <h2>Selamat datang, <span th:text="${user.fullName}">Nama Pengguna</span>!</h2>
+        <span class="badge" th:text="'Role: ' + ${user.role}">Role: USER</span>
+
+        <div class="info-box">
+            <p><strong>Username:</strong> <span th:text="${user.username}">username</span></p>
+            <p><strong>Status Autentikasi:</strong> Berhasil masuk dan terhubung ke database PostgreSQL.</p>
+        </div>
+    </main>
+
+</body>
+</html>
