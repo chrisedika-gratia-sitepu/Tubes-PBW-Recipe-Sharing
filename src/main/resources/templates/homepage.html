@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homepage - Recipe Sharing</title>
+    <link rel="stylesheet" th:href="@{/css/homepage.css}">
+</head>
+
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="logo-link">
+                <h1 class="logo">Recipe <span>Sharing</span></h1>
+            </a>
+
+            <ul class="navbar-list">
+                <li><a href="#" class="active">Beranda</a></li>
+                <li><a href="#">Tentang Kami</a></li>
+            </ul>
+
+            <div class="navbar-actions">
+                <div class="kategori-group">
+                    <select name="kategori" id="kategori">
+                        <option value="">Semua Kategori</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="pedas">Pedas</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <input type="search" name="cari-resep" id="cari-resep" placeholder="Cari resep...">
+                </div>
+                <button>Login</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Slider -->
+    <section class="hero-slider">
+        <div class="slide active" th:style="'background-image: url(' + @{/images/hero-ayam-goreng.jpg} + ');'">
+            <div class="slide-content">
+                <h2>Bagikan Resep, Sebarkan Kebahagiaan</h2>
+                <button class="btn-share">Bagikan Resep</button>
+            </div>
+        </div>
+        <div class="slide" th:style="'background-image: url(' + @{/images/hero-nasi-goreng.jpg} + ');'">
+            <div class="slide-content">
+                <h2>Bagikan Resep, Sebarkan Kebahagiaan</h2>
+                <button class="btn-share">Bagikan Resep</button>
+            </div>
+        </div>
+        <div class="slide" th:style="'background-image: url(' + @{/images/hero-soto.jpg} + ');'">
+            <div class="slide-content">
+                <h2>Bagikan Resep, Sebarkan Kebahagiaan</h2>
+                <button class="btn-share">Bagikan Resep</button>
+            </div>
+        </div>
+        <div class="slide" th:style="'background-image: url(' + @{/images/hero-sup.jpg} + ');'">
+            <div class="slide-content">
+                <h2>Bagikan Resep, Sebarkan Kebahagiaan</h2>
+                <button class="btn-share">Bagikan Resep</button>
+            </div>
+        </div>
+        <div class="slide" th:style="'background-image: url(' + @{/images/hero-gado-gado.jpg} + ');'">
+            <div class="slide-content">
+                <h2>Bagikan Resep, Sebarkan Kebahagiaan</h2>
+                <button class="btn-share">Bagikan Resep</button>
+            </div>
+        </div>
+    </section>
+
+    <script th:src="@{/js/homepage.js}"></script>
+</body>
+
+</html>
