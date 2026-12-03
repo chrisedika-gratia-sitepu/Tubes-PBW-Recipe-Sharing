@@ -9,6 +9,6 @@ public class HomeController {
     // Menampilkan homepage tanpa harus login
     @GetMapping("/")
     public String home() {
-        return "index";
+        return "homepage";
     }
 }
