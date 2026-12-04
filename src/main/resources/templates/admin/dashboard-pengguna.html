@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Dashboard Pengguna</title>
+        <link rel="stylesheet" href="../../static/css/admin/dashboard-pengguna.css">
+    </head>
+    <body>
+        <div class="container">
+            <div class="sidebar">
+                <h2>Admin</h2>
+                <a href="#" class="active">Pengguna</a>
+                <a href="#">Kategori</a>
+            </div>
+            <div class="container-manajemen-pengguna">
+                <h1>Manajemen Pengguna</h1>
+                <p class="text-1">Kelola akun pengguna yang terdaftar</p>
+                <p class="text-peringatan">
+                    Menghapus pengguna juga menghapus semua resep berseta fotonya.
+                </p>
+
+                <div class="table">
+                    <div class="search-sort">
+                        <div class="search-group">
+                            <input type="search" name="user-name" id="cari-user-nama" placeholder="Cari username atau nama lengkap">
+                        </div>
+                        <div class="sort">
+                            <select name="sort-nama" id="sort-nama">
+                                <option value="menaik">Menaik(A-Z)</option>
+                                <option value="menurun">Menurun(Z-A)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-pengguna">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>Resep</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body">
+                                <!-- Data akan di-render oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="pagination" id="pagination-container">
+                    <!-- Paginasi akan di-render oleh JS -->
+                </div>
+            </div>
+        </div>
+
+        <script src="../../static/js/admin/dashboard-pengguna.js.js"></script>
+    </body>
+</html>
