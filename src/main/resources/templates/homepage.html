@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -7,7 +7,6 @@
     <title>Homepage - Recipe Sharing</title>
     <link rel="stylesheet" th:href="@{/css/homepage.css}">
 </head>
-
 
 <body>
     <!-- Navbar -->
@@ -17,10 +16,13 @@
                 <h1 class="logo">Recipe <span>Sharing</span></h1>
             </a>
 
-            <ul class="navbar-list">
-                <li><a href="#" class="active">Beranda</a></li>
-                <li><a href="#">Tentang Kami</a></li>
-            </ul>
+            <nav>
+                <ul class="navbar-list">
+                    <li><a href="#" class="active">Beranda</a></li>
+                    <li><a href="#">Resep</a></li>
+                    <li><a href="#">Tentang Kami</a></li>
+                </ul>
+            </nav>
 
             <div class="navbar-actions">
                 <div class="kategori-group">
@@ -28,12 +30,13 @@
                         <option value="">Semua Kategori</option>
                         <option value="vegetarian">Vegetarian</option>
                         <option value="pedas">Pedas</option>
+                        <option value="tradisional">Tradisional</option>
                     </select>
                 </div>
                 <div class="search-group">
                     <input type="search" name="cari-resep" id="cari-resep" placeholder="Cari resep...">
                 </div>
-                <button>Login</button>
+                <button type="button">Login</button>
             </div>
         </div>
     </header>
@@ -71,6 +74,86 @@
             </div>
         </div>
     </section>
+
+    <!-- Resep Section -->
+    <section class="hero-resep">
+        <div class="resep-header">
+            <h2>Resep</h2>
+            <a href="/recipes">Lihat Semua &rarr;</a>
+        </div>
+
+        <div class="resep-container">
+            <!-- Resep 1 -->
+            <article class="resep">
+                <img th:src="@{/images/contoh-makan.jpeg}" alt="Nasi Goreng">
+                <div class="resep-content">
+                    <h3 class="title">Nasi Goreng</h3>
+                    <div class="pengguna-kategori">
+                        <p class="by">Dodo Dion</p>
+                        <p class="kategori-makanan">Tradisional</p>
+                    </div>
+                    <a href="/recipes/1">Lihat Resep &rarr;</a>
+                </div>
+            </article>
+
+            <!-- Resep 2 -->
+            <article class="resep">
+                <img th:src="@{/images/contoh-makan.jpeg}" alt="Ayam Rica-rica">
+                <div class="resep-content">
+                    <h3 class="title">Ayam Rica-rica</h3>
+                    <div class="pengguna-kategori">
+                        <p class="by">Winta Yuli</p>
+                        <p class="kategori-makanan">Pedas</p>
+                    </div>
+                    <a href="/recipes/2">Lihat Resep &rarr;</a>
+                </div>
+            </article>
+
+            <!-- Resep 3 -->
+            <article class="resep">
+                <img th:src="@{/images/contoh-makan.jpeg}" alt="Salad Buah">
+                <div class="resep-content">
+                    <h3 class="title">Salad Buah</h3>
+                    <div class="pengguna-kategori">
+                        <p class="by">Dewi lestari</p>
+                        <p class="kategori-makanan">Vegetarian</p>
+                    </div>
+                    <a href="/recipes/3">Lihat Resep &rarr;</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Tentang Kami Section -->
+    <section class="hero-about">
+        <div class="container-about">
+            <div class="about-text">
+                <h2>Tentang Kami</h2>
+                <p>Recipe Sharing adalah platform berbagi resep masakan dari berbagai orang, agar memasak menjadi lebih menyenangkan dan penuh inspirasi.</p>
+                <a href="#">Pelajari lebih lanjut</a>
+            </div>
+            <img th:src="@{/images/gambar-makan-about-us.jpg}" alt="Gambar makanan">
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-footer">
+            <div class="logo-text">
+                <h2 class="logo-footer">Recipe Sharing</h2>
+                <p class="text">Bagikan resep favoritmu dan inspirasi orang lain untuk memasak.</p>
+            </div>
+            <nav>
+                <ul class="nav-list">
+                    <li><a href="#">Beranda</a></li>
+                    <li><a href="#">Resep</a></li>
+                    <li><a href="#">Tentang Kami</a></li>
+                </ul>
+            </nav>
+        </div>
+        <hr>
+        <p class="simbol">&copy; Recipe Sharing</p>
+    </footer>
 
     <script th:src="@{/js/homepage.js}"></script>
 </body>
