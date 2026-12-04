@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Dashboard Kategori</title>
+        <link rel="stylesheet" href="../../static/css/admin/dashboard-kategori.css">
+    </head>
+    <body>
+        <div class="container">
+            <div class="sidebar">
+                <h2>Admin</h2>
+                <a href="dashboard-pengguna.html">Pengguna</a>
+                <a href="#" class="active">Kategori</a>
+            </div>
+            <div class="container-manajemen-kategori">
+                <h1>Manajemen Kategori</h1>
+                <p class="text-1">Atur Kategori resep dan lihat yang paling sering dipakai</p>
+
+                <div class="kategori-terpopuler">
+                    <h2 class="title-kategori">Kategori Terpopuler</h2>
+                    <div id="kategori-list" class="kategori-list">
+                        <!-- Daftar kategori akan di render oleh JS -->
+                    </div>
+                </div>
+
+                <div class="tambah-kategori">
+                    <form id="kategori-form">
+                        <label for="nama-kategori">Nama kategori</label>
+                        <input type="text" name="nama-kategori" id="nama-kategori" placeholder="Contoh: Manis">
+                    </form>
+                    <button type="button" id="btn-tambah-kategori">Tambah</button>
+                </div>
+
+                <div class="table">
+                    <div class="search-sort">
+                        <div class="search-group">
+                            <input type="search" name="cari-kategori" id="cari-kategori" placeholder="Cari kategori">
+                        </div>
+                        <div class="sort">
+                            <select name="sort-nama" id="sort-nama">
+                                <option value="menaik">Menaik(A-Z)</option>
+                                <option value="menurun">Menurun(Z-A)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-pengguna">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kategori</th>
+                                    <th>Jumlah Resep</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="kategori-table-body">
+                                <!-- Data akan di-render oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="text-peringatan">
+                    Menghapus kategori tidak menghapus resep, hanya melepas kategori dari resep tersebut.
+                </p>
+                <div class="pagination" id="pagination-container">
+                    <!-- Paginasi akan di-render oleh JS -->
+                </div>
+            </div>
+        </div>
+
+        <script src="../../static/js/admin/dashboard-kategori.js"></script>
+    </body>
+</html>
