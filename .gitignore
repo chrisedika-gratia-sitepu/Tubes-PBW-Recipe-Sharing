@@ -37,3 +37,7 @@ out/
 .vscode/
 
 uploads/
+# Folder upload runtime di root proyek tetap diabaikan, tetapi gambar contoh
+# yang ikut di dalam source (static) harus bisa di-push ke GitHub.
+!src/main/resources/static/uploads/
+!src/main/resources/static/uploads/**
