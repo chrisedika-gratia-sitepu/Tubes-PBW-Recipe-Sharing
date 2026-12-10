@@ -51,8 +51,9 @@ public class UserService {
         user.setFullName(request.getFullName());
         user.setPasswordHash(hashedPassword);
 
-        // 5. pengguna yang mendaftar lewat form otomatis diberikan role USER
-        user.setRole("USER");
+        // 5. pengguna yang mendaftar lewat form otomatis diberikan role user.
+        //    Harus huruf kecil karena database punya CHECK (role IN ('admin', 'user')).
+        user.setRole("user");
 
         // 6. menyimpan data pengguna baru ke database melalui Repository (dibungkus try-catch karena save melempar Exception)
         try {

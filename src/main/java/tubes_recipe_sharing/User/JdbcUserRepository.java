@@ -30,8 +30,10 @@ public class JdbcUserRepository implements UserRepository {
     // mencari pengguna berdasarkan username (untuk validasi duplikat saat register dan saat login)
     @Override
     public Optional<User> findByUsername(String username) {
-        // query untuk mengambil data pengguna berdasarkan username
-        String sql = "SELECT * FROM users WHERE username = ?";
+        // Kolom username bertipe CITEXT (case-insensitive) di PostgreSQL, tetapi parameter
+        // dari JDBC dikirim sebagai VARCHAR sehingga perbandingan biasa jadi case-sensitive.
+        // Gunakan LOWER() agar login tetap tidak membedakan huruf besar/kecil.
+        String sql = "SELECT * FROM users WHERE LOWER(username) = LOWER(?)";
 
         // menjalankan query dan mengubah hasilnya menjadi objek User lewat mapRowToUser
         List<User> results = jdbcTemplate.query(

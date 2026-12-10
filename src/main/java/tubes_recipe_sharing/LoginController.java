@@ -38,14 +38,25 @@ public class LoginController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
+        // rapikan input username (spasi di awal/akhir tidak dihitung)
+        String usernameInput = username == null ? null : username.trim();
+
         // validasi sisi server: pastikan username dan password tidak kosong
-        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+        if (usernameInput == null || usernameInput.isBlank() || password == null || password.isBlank()) {
             redirectAttributes.addFlashAttribute("status", "failed");
+            redirectAttributes.addFlashAttribute("username", usernameInput);
             return "redirect:/login";
         }
 
-        // mencocokkan kredensial pengguna lewat UserService
-        User user = userService.login(username, password);
+        // BCrypt hanya mendukung password maksimal 72 byte; tolak lebih dari itu agar tidak error 500
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            redirectAttributes.addFlashAttribute("status", "failed");
+            redirectAttributes.addFlashAttribute("username", usernameInput);
+            return "redirect:/login";
+        }
+
+        // mencocokkan kredensial pengguna dengan tabel users di database (username CITEXT = case-insensitive)
+        User user = userService.login(usernameInput, password);
 
         if (user != null) {
             // hapus passwordHash dari objek sebelum masuk session demi keamanan
@@ -54,11 +65,12 @@ public class LoginController {
             // simpan data pengguna yang login ke dalam session
             session.setAttribute("user", user);
 
-            // arahkan ke dashboard (di dashboard nanti bisa dibedakan tampilan ADMIN vs USER)
+            // arahkan ke dashboard (di dashboard nanti bisa dibedakan tampilan admin vs user)
             return "redirect:/dashboard";
         } else {
             // jika gagal, kirim status error sementara dan kembalikan ke halaman login
             redirectAttributes.addFlashAttribute("status", "failed");
+            redirectAttributes.addFlashAttribute("username", usernameInput);
             return "redirect:/login";
         }
     }

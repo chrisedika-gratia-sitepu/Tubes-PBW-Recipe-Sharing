@@ -18,8 +18,8 @@
 
             <nav>
                 <ul class="navbar-list">
-                    <li><a href="#" class="active">Beranda</a></li>
-                    <li><a href="#">Resep</a></li>
+                    <li><a th:href="@{/}" class="active">Beranda</a></li>
+                    <li><a th:href="@{/recipes}">Resep</a></li>
                     <li><a href="#">Tentang Kami</a></li>
                 </ul>
             </nav>
@@ -86,24 +86,29 @@
     <section class="hero-resep">
         <div class="resep-header">
             <h2>Resep</h2>
-            <a href="/recipes">Lihat Semua &rarr;</a>
+            <a th:href="@{/recipes}">Lihat Semua &rarr;</a>
         </div>
 
        <div class="resep-container">
-    <!-- Kartu dinamis dari database PostgreSQL -->
+    <!-- Kartu resep dinamis dari database PostgreSQL (judul, pembuat, kategori, foto) -->
     <article class="resep" th:each="recipe : ${latestRecipes}">
-        <img th:src="${recipe.photoPath != null} ? @{${recipe.photoPath}} : @{/images/contoh-makan.jpeg}"
-             th:alt="${recipe.title}">
+        <img th:src="${recipe.photoUrl}"
+             th:alt="${recipe.title}"
+             onerror="this.onerror=null; this.src='/images/contoh-makan.jpeg';">
         <div class="resep-content">
             <h3 class="title" th:text="${recipe.title}">Judul Resep</h3>
             <div class="pengguna-kategori">
                 <p class="by" th:text="${recipe.authorName}">Nama Pembuat</p>
                 <p class="kategori-makanan"
-                   th:text="${recipe.categoryName != null} ? ${recipe.categoryName} : 'Umum'">Kategori</p>
+                   th:text="${recipe.categoryName != null and !#strings.isEmpty(recipe.categoryName) ? recipe.categoryName : 'Umum'}">Kategori</p>
             </div>
             <a th:href="@{/recipes/{id}(id=${recipe.id})}">Lihat Resep &rarr;</a>
         </div>
     </article>
+
+    <p class="resep-kosong" th:if="${#lists.isEmpty(latestRecipes)}">
+        Belum ada resep yang dibagikan. Yuk bagikan resep pertamamu!
+    </p>
 
     <!-- Kode kartu statis lama dari Chris:
     [Resep 1]
