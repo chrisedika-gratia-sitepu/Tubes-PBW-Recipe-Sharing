@@ -28,15 +28,22 @@
                 <div class="kategori-group">
                     <select name="kategori" id="kategori">
                         <option value="">Semua Kategori</option>
-                        <option value="vegetarian">Vegetarian</option>
-                        <option value="pedas">Pedas</option>
-                        <option value="tradisional">Tradisional</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}">Kategori</option>
                     </select>
                 </div>
-                <div class="search-group">
+                <!-- Ini hanya muncuk di lihat semua  -->
+                <!-- <div class="search-group">
                     <input type="search" name="cari-resep" id="cari-resep" placeholder="Cari resep...">
+<<<<<<< HEAD
                 </div>
                 <button type="button">Login</button>
+=======
+                </div> -->
+                <a th:if="${user == null}" th:href="@{/login}" class="btn-login">Login</a>
+                <a th:if="${user != null}" th:href="@{/dashboard}" class="btn-login">Dapur Saya</a>
+>>>>>>> 932d9f5 (pebaikan struktur folder dan homepage)
             </div>
         </div>
     </header>
@@ -82,6 +89,7 @@
             <a href="/recipes">Lihat Semua &rarr;</a>
         </div>
 
+<<<<<<< HEAD
         <div class="resep-container">
             <!-- Resep 1 -->
             <article class="resep">
@@ -95,6 +103,23 @@
                     <a href="/recipes/1">Lihat Resep &rarr;</a>
                 </div>
             </article>
+=======
+       <div class="resep-container">
+    <!-- Kartu dinamis dari database PostgreSQL -->
+    <article class="resep" th:each="recipe : ${latestRecipes}">
+        <img th:src="${recipe.photoPath != null ? recipe.photoPath : '/images/contoh-makan.jpeg'}"
+             th:alt="${recipe.title}">
+        <div class="resep-content">
+            <h3 class="title" th:text="${recipe.title}">Judul Resep</h3>
+            <div class="pengguna-kategori">
+                <p class="by" th:text="${recipe.authorName}">Nama Pembuat</p>
+                <p class="kategori-makanan"
+                   th:text="${recipe.categoryName != null ? recipe.categoryName : 'Umum'}">Kategori</p>
+            </div>
+            <a th:href="@{/recipes/{id}(id=${recipe.id})}">Lihat Resep &rarr;</a>
+        </div>
+    </article>
+>>>>>>> 932d9f5 (pebaikan struktur folder dan homepage)
 
             <!-- Resep 2 -->
             <article class="resep">

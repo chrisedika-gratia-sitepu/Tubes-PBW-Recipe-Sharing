@@ -1,26 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Halaman Lihat Semua Resep Makanan</title>
-    <link rel="stylesheet" href="../static/css/lihat-semua.css">
-
+    <title>Semua Resep - Recipe Sharing</title>
+    <link rel="stylesheet" th:href="@{/css/lihat-semua.css}">
 </head>
 
 <body>
     <!-- Navbar -->
     <header class="navbar">
         <div class="navbar-container">
-            <a href="#" class="logo-link">
+            <a th:href="@{/}" class="logo-link">
                 <h1 class="logo">Recipe <span>Sharing</span></h1>
             </a>
 
             <nav>
                 <ul class="navbar-list">
-                    <li><a href="#" class="active">Beranda</a></li>
-                    <li><a href="#">Resep</a></li>
+                    <li><a th:href="@{/}">Beranda</a></li>
+                    <li><a th:href="@{/recipes}" class="active">Resep</a></li>
                     <li><a href="#">Tentang Kami</a></li>
                 </ul>
             </nav>
@@ -29,92 +28,44 @@
                 <div class="kategori-group">
                     <select name="kategori" id="kategori">
                         <option value="">Semua Kategori</option>
-                        <option value="vegetarian">Vegetarian</option>
-                        <option value="pedas">Pedas</option>
-                        <option value="tradisional">Tradisional</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}">Kategori</option>
                     </select>
                 </div>
                 <div class="search-group">
                     <input type="search" name="cari-resep" id="cari-resep" placeholder="Cari resep...">
                 </div>
-                <button type="button">Login</button>
+                <a th:if="${user == null}" th:href="@{/login}" class="btn-login">Login</a>
+                <a th:if="${user != null}" th:href="@{/dashboard}" class="btn-login">Dapur Saya</a>
             </div>
         </div>
     </header>
-    <!-- Hero section semua resep makanan -->
-     
-    <!-- Resep Section -->
+
+    <!-- Daftar Semua Resep -->
     <section class="hero-resep">
-        <div class="resep-container">
-            <!-- Resep 1 -->
-            <article class="resep">
-                <img src="../static/images/contoh-makan.jpeg" alt="Nasi Goreng">
-                <div class="resep-content">
-                    <h3 class="title">Nasi Goreng</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Dodo Dion</p>
-                        <p class="kategori-makanan">Tradisional</p>
-                    </div>
-                    <a href="/recipes/1">Lihat Resep &rarr;</a>
-                </div>
-            </article>
-            <article class="resep">
-                <img src="../static/images/contoh-makan.jpeg" alt="Nasi Goreng">
-                <div class="resep-content">
-                    <h3 class="title">Nasi Goreng</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Dodo Dion</p>
-                        <p class="kategori-makanan">Tradisional</p>
-                    </div>
-                    <a href="/recipes/1">Lihat Resep &rarr;</a>
-                </div>
-            </article>
+        <div class="resep-header">
+            <h2>Semua Resep</h2>
+        </div>
 
-            <!-- Resep 2 -->
-            <article class="resep">
-                <img src="../static/images/contoh-makan.jpeg" alt="Ayam Rica-rica">
-                <div class="resep-content">
-                    <h3 class="title">Ayam Rica-rica</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Winta Yuli</p>
-                        <p class="kategori-makanan">Pedas</p>
-                    </div>
-                    <a href="/recipes/2">Lihat Resep &rarr;</a>
-                </div>
-            </article>
-            <article class="resep">
-                <img src="../static/images/contoh-makan.jpeg" alt="Ayam Rica-rica">
-                <div class="resep-content">
-                    <h3 class="title">Ayam Rica-rica</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Winta Yuli</p>
-                        <p class="kategori-makanan">Pedas</p>
-                    </div>
-                    <a href="/recipes/2">Lihat Resep &rarr;</a>
-                </div>
-            </article>
+        <!-- Tampilan jika belum ada resep sama sekali -->
+        <div th:if="${#lists.isEmpty(recipes)}" class="empty-state">
+            <h3>Belum ada resep</h3>
+            <p>Jadilah yang pertama membagikan resep di sini.</p>
+        </div>
 
-            <!-- Resep 3 -->
-            <article class="resep">
-                <img src="../static/images/contoh-makan.jpeg" alt="Salad Buah">
+        <div class="resep-container" th:unless="${#lists.isEmpty(recipes)}">
+            <article class="resep" th:each="recipe : ${recipes}">
+                <img th:src="${recipe.photoPath != null ? recipe.photoPath : '/images/contoh-makan.jpeg'}"
+                     th:alt="${recipe.title}">
                 <div class="resep-content">
-                    <h3 class="title">Salad Buah</h3>
+                    <h3 class="title" th:text="${recipe.title}">Judul Resep</h3>
                     <div class="pengguna-kategori">
-                        <p class="by">Dewi lestari</p>
-                        <p class="kategori-makanan">Vegetarian</p>
+                        <p class="by" th:text="${recipe.authorName}">Nama Pembuat</p>
+                        <p class="kategori-makanan"
+                           th:text="${recipe.categoryName != null ? recipe.categoryName : 'Umum'}">Kategori</p>
                     </div>
-                    <a href="/recipes/3">Lihat Resep &rarr;</a>
-                </div>
-            </article>
-            <article class="resep">
-                <img src="../static/images/contoh-makan.jpeg" alt="Salad Buah">
-                <div class="resep-content">
-                    <h3 class="title">Salad Buah</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Dewi lestari</p>
-                        <p class="kategori-makanan">Vegetarian</p>
-                    </div>
-                    <a href="/recipes/3">Lihat Resep &rarr;</a>
+                    <a th:href="@{/recipes/{id}(id=${recipe.id})}">Lihat Resep &rarr;</a>
                 </div>
             </article>
         </div>

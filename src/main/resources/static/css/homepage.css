@@ -93,7 +93,9 @@ body {
     width: 200px;
 }
 
-.navbar-actions button {
+.navbar-actions button,
+.navbar-actions .btn-login {
+    display: inline-block;
     background: var(--accent);
     color: white;
     border: none;
@@ -101,12 +103,17 @@ body {
     border-radius: 6px;
     font-size: 0.85rem;
     font-weight: 500;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.2s;
 }
 
-.navbar-actions button:hover {
+.navbar-actions button:hover,
+.navbar-actions .btn-login:hover {
     background-color: var(--primary-dark);
+    color: white;
 }
 
 .kategori-group {
