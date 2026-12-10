@@ -23,11 +23,20 @@ public class LoginController {
     // menampilkan halaman login (GET /login)
     @GetMapping("/login")
     public String loginView(HttpSession session) {
-        // jika user sudah login sebelumnya, langsung arahkan ke dashboard
-        if (session.getAttribute("user") != null) {
-            return "redirect:/dashboard";
+        // jika user sudah login sebelumnya, langsung arahkan sesuai role
+        User loggedIn = (User) session.getAttribute("user");
+        if (loggedIn != null) {
+            return redirectByRole(loggedIn);
         }
         return "login";
+    }
+
+    // Admin diarahkan ke halaman admin, user biasa ke dashboard pengguna
+    private String redirectByRole(User user) {
+        if (user != null && "admin".equalsIgnoreCase(user.getRole())) {
+            return "redirect:/admin/dashboard-pengguna";
+        }
+        return "redirect:/dashboard";
     }
 
     // memproses data form saat tombol Login ditekan (POST /login)
@@ -65,8 +74,8 @@ public class LoginController {
             // simpan data pengguna yang login ke dalam session
             session.setAttribute("user", user);
 
-            // arahkan ke dashboard (di dashboard nanti bisa dibedakan tampilan admin vs user)
-            return "redirect:/dashboard";
+            // admin -> halaman admin, user biasa -> dashboard pengguna
+            return redirectByRole(user);
         } else {
             // jika gagal, kirim status error sementara dan kembalikan ke halaman login
             redirectAttributes.addFlashAttribute("status", "failed");
