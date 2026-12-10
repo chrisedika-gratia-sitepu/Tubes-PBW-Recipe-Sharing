@@ -16,7 +16,10 @@ public class WebConfig implements WebMvcConfigurer {
         Path uploadDir = Paths.get("uploads");
         String uploadPath = uploadDir.toFile().getAbsolutePath();
 
+        // URL /uploads/** dilayani dari dua lokasi:
+        // 1) folder fisik uploads/ di root proyek (hasil upload pengguna)
+        // 2) classpath:/static/uploads/ (gambar contoh/dummy yang ikut di dalam aplikasi)
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + uploadPath + "/");
+                .addResourceLocations("file:" + uploadPath + "/", "classpath:/static/uploads/");
     }
 }

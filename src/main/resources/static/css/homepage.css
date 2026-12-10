@@ -317,6 +317,13 @@ body {
     color: var(--primary-dark);
 }
 
+.resep-kosong {
+    width: 100%;
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 0;
+}
+
 /* About Section */
 .hero-about {
     width: calc(100% - 40px);

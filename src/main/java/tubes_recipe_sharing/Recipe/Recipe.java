@@ -22,4 +22,13 @@ public class Recipe {
     private String categoryName;
     //untuk ditambahkan ke homepage
     private String authorName;
+
+    // URL gambar yang aman dipakai di template: dukung path dari DB
+    // seperti "uploads/recipes/x.jpg" maupun "/uploads/recipes/x.jpg".
+    public String getPhotoUrl() {
+        if (photoPath == null || photoPath.isBlank()) {
+            return "/images/contoh-makan.jpeg";
+        }
+        return photoPath.startsWith("/") ? photoPath : "/" + photoPath;
+    }
 }

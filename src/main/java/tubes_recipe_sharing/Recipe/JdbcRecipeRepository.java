@@ -145,12 +145,13 @@ public class JdbcRecipeRepository {
         return findRecipes(null, null, limit);
     }
 
-    // READ dengan filter (Untuk Beranda): filter berdasarkan kategori dan/atau kata kunci judul/deskripsi
+    // READ dengan filter (Untuk Beranda): filter berdasarkan kategori dan/atau kata kunci judul/deskripsi.
+    // Kategori digabung (STRING_AGG) agar resep dengan banyak kategori tidak tampil sebagai kartu ganda.
     public List<Recipe> findRecipes(Integer categoryId, String keyword, int limit) {
         StringBuilder sql = new StringBuilder("""
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
-                    c.id AS category_id, c.name AS category_name,
-                    u.full_name AS author_name
+                    MAX(u.full_name) AS author_name,
+                    STRING_AGG(DISTINCT c.name, ', ' ORDER BY c.name) AS category_name
                 FROM recipes r
                 JOIN users u ON r.user_id = u.id
                 LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
@@ -161,7 +162,7 @@ public class JdbcRecipeRepository {
         List<String> conditions = new ArrayList<>();
 
         if (categoryId != null) {
-            conditions.add("c.id = ?");
+            conditions.add("EXISTS (SELECT 1 FROM recipe_categories rc_filter WHERE rc_filter.recipe_id = r.id AND rc_filter.category_id = ?)");
             params.add(categoryId);
         }
 
@@ -176,12 +177,25 @@ public class JdbcRecipeRepository {
             sql.append(" WHERE ").append(String.join(" AND ", conditions));
         }
 
-        sql.append(" ORDER BY r.created_at DESC LIMIT ?");
+        sql.append(" GROUP BY r.id ORDER BY r.created_at DESC LIMIT ?");
         params.add(limit);
 
         return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> {
-            Recipe recipe = recipeRowMapper.mapRow(rs, rowNum);
+            Recipe recipe = new Recipe();
+            recipe.setId(rs.getInt("id"));
+            recipe.setUserId(rs.getInt("user_id"));
+            recipe.setTitle(rs.getString("title"));
+            recipe.setDescription(rs.getString("description"));
+            recipe.setInstructions(rs.getString("instructions"));
+            recipe.setPhotoPath(rs.getString("photo_path"));
+
+            Timestamp createdAt = rs.getTimestamp("created_at");
+            if (createdAt != null) {
+                recipe.setCreatedAt(createdAt.toLocalDateTime());
+            }
+
             recipe.setAuthorName(rs.getString("author_name"));
+            recipe.setCategoryName(rs.getString("category_name"));
             return recipe;
         }, params.toArray());
     }
