@@ -1,0 +1,203 @@
+:root {
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --accent: #2563eb;
+    --border: #e2e8f0;
+    --surface: #ffffff;
+    --primary-dark: #1e40af;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Navbar */
+.navbar {
+    width: 100%;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 70px;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo-link {
+    text-decoration: none;
+}
+
+.logo {
+    font-size: 1.25rem;
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.logo span {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.navbar-list {
+    list-style: none;
+    display: flex;
+    gap: 32px;
+}
+
+.navbar-list a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.navbar-list a:hover,
+.navbar-list a.active {
+    color: var(--text);
+}
+
+.navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.search-group input[type="search"] {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    outline: none;
+    background: var(--surface);
+    width: 200px;
+}
+
+.navbar-actions button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.navbar-actions button:hover {
+    background-color: var(--primary-dark);
+}
+
+.kategori-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.kategori-group select {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    outline: none;
+    background: var(--surface);
+}
+
+.tentangkita {
+    max-width: 1160px; /* Sejajar rapi dengan konten dalam navbar (1200px - padding 40px) */
+    width: calc(100% - 40px);
+    margin: 48px auto; /* Posisi tepat di tengah layar dengan jarak atas-bawah lega */
+    padding: 48px 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 56px;
+    background-color: #60A5FA;
+    border-radius: 24px;
+    box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.15);
+}
+
+.tentangkita .text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Teks rata kiri agar mudah dibaca */
+    gap: 16px;
+}
+
+.tentangkita .subjudul {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #eff6ff;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 6px 14px;
+    border-radius: 99px;
+}
+
+.tentangkita .text h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+
+.tentangkita .text p {
+    width: 100%;
+    color: #f8fafc;
+    font-size: 1rem;
+    line-height: 1.75;
+    opacity: 0.95;
+}
+
+.text p .namaweb{
+    font-weight: 700;
+    color: white;
+}
+
+.tentangkita img {
+    width: 360px;
+    height: 440px;
+    object-fit: cover; /* Mencegah foto gepeng/melar */
+    object-position: center;
+    border-radius: 18px;
+    border: 6px solid rgba(255, 255, 255, 0.25); /* Bingkai transparan elegan seperti beranda */
+    flex-shrink: 0;
+}
+
+/* Responsif saat dibuka di layar HP/Tablet */
+@media (max-width: 768px) {
+    .tentangkita {
+        flex-direction: column-reverse;
+        padding: 32px 24px;
+        gap: 32px;
+    }
+
+    .tentangkita img {
+        width: 100%;
+        height: 320px;
+    }
+}
