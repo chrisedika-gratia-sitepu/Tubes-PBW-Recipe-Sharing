@@ -126,13 +126,14 @@
                 <!-- Grid Kartu Resep -->
                 <div th:if="${!#lists.isEmpty(recipes)}" class="my-recipes-grid">
                     <article class="recipe-card" th:each="recipe : ${recipes}">
-                        <img th:src="${recipe.photoPath != null} ? @{${recipe.photoPath}} : @{/images/contoh-makan.jpeg}"
-                             th:alt="${recipe.title}">
+                        <img th:src="${recipe.photoUrl}"
+                             th:alt="${recipe.title}"
+                             onerror="this.onerror=null; this.src='/images/contoh-makan.jpeg';">
 
                         <div class="recipe-card-body">
                             <div class="card-meta">
                                 <span class="category-tag"
-                                      th:text="${recipe.categoryName != null} ? ${recipe.categoryName} : 'Umum'">
+                                      th:text="${recipe.categoryName != null and !#strings.isEmpty(recipe.categoryName) ? recipe.categoryName : 'Umum'}">
                                     Kategori
                                 </span>
                                 <span class="date-tag"
