@@ -75,6 +75,31 @@
                 Tidak ada resep yang cocok. Coba ubah kategori atau kata kunci pencarian.
             </p>
         </div>
+
+        <!-- Paginasi: filter kategori & kata kunci tetap terbawa saat pindah halaman -->
+        <p class="pagination-info" th:if="${totalPages > 1}"
+           th:text="|Halaman ${currentPage} dari ${totalPages}|">Halaman 1 dari 1</p>
+
+        <nav class="pagination" th:if="${totalPages > 1}" aria-label="Navigasi halaman resep">
+            <span th:if="${currentPage <= 1}" class="pagination-btn disabled" aria-disabled="true">&larr; Sebelumnya</span>
+            <a th:if="${currentPage > 1}" class="pagination-btn"
+               th:href="@{/recipes(page=${currentPage - 1}, kategori=${selectedKategori}, 'cari-resep'=${kataKunci})}"
+               aria-label="Halaman sebelumnya">&larr; Sebelumnya</a>
+
+            <th:block th:each="item : ${pageItems}">
+                <span th:if="${item == '...'}" class="pagination-dots" th:text="'&hellip;'">&hellip;</span>
+                <a th:unless="${item == '...'}"
+                   class="pagination-btn"
+                   th:classappend="${item == currentPage} ? 'active'"
+                   th:href="@{/recipes(page=${item}, kategori=${selectedKategori}, 'cari-resep'=${kataKunci})}"
+                   th:text="${item}">1</a>
+            </th:block>
+
+            <span th:if="${currentPage >= totalPages}" class="pagination-btn disabled" aria-disabled="true">Berikutnya &rarr;</span>
+            <a th:if="${currentPage < totalPages}" class="pagination-btn"
+               th:href="@{/recipes(page=${currentPage + 1}, kategori=${selectedKategori}, 'cari-resep'=${kataKunci})}"
+               aria-label="Halaman berikutnya">Berikutnya &rarr;</a>
+        </nav>
     </section>
 </body>
 

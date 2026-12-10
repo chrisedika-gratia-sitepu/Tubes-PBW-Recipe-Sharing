@@ -4,27 +4,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('cari-user-nama');
     const sortSelect = document.getElementById('sort-nama');
 
-    const users = [
-        { username: 'andi99', name: 'Andi Pratama', recipes: 5 },
-        { username: 'budi_s', name: 'Budi Santoso', recipes: 2 },
-        { username: 'dimas.w', name: 'Dimas Wijaya', recipes: 3 },
-        { username: 'LinaM', name: 'Lina Marlina', recipes: 1 },
-        { username: 'rina_k', name: 'Rina Kusuma', recipes: 4 },
-        { username: 'DodiD', name: 'Dodi Dion', recipes: 4 },
-        { username: 'eko_p', name: 'Eko Prasetyo', recipes: 6 },
-        { username: 'fani.r', name: 'Fani Rahma', recipes: 2 },
-        { username: 'gina_s', name: 'Gina Sari', recipes: 3 },
-        { username: 'hadi.k', name: 'Hadi Kusuma', recipes: 5 },
-        { username: 'indah_w', name: 'Indah Wahyuni', recipes: 1 },
-        { username: 'joko.p', name: 'Joko Purnomo', recipes: 7 }
-    ];
-
-    let currentPage = 1;
+    const API_URL = '/admin/api/pengguna';
     const rowsPerPage = 6;
-    let filteredUsers = [...users];
+
+    let users = [];
+    let filteredUsers = [];
+    let currentPage = 1;
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function renderStatus(message) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align:center; color:#64748b; padding:24px;">${escapeHtml(message)}</td>
+            </tr>
+        `;
+        paginationContainer.innerHTML = '';
+    }
 
     function renderTable() {
         tableBody.innerHTML = '';
+
+        if (filteredUsers.length === 0) {
+            renderStatus('Tidak ada pengguna yang cocok.');
+            return;
+        }
+
         const start = (currentPage - 1) * rowsPerPage;
         const end = start + rowsPerPage;
         const paginatedUsers = filteredUsers.slice(start, end);
@@ -32,26 +44,27 @@ document.addEventListener('DOMContentLoaded', () => {
         paginatedUsers.forEach(user => {
             const row = `
                 <tr>
-                    <td>${user.username}</td>
-                    <td>${user.name}</td>
-                    <td><span class="resep-count">${user.recipes}</span></td>
+                    <td>${escapeHtml(user.username)}</td>
+                    <td>${escapeHtml(user.fullName)}</td>
+                    <td><span class="resep-count">${user.recipeCount}</span></td>
                     <td>
-                        <button class="delete-user-btn" data-username="${user.username}">
+                        <button class="delete-user-btn" data-id="${user.id}" data-username="${escapeHtml(user.username)}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             Hapus
                         </button>
                     </td>
                 </tr>
             `;
-            tableBody.innerHTML += row;
+            tableBody.insertAdjacentHTML('beforeend', row);
         });
 
         // Attach delete event listeners
         document.querySelectorAll('.delete-user-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
+                const id = e.currentTarget.dataset.id;
                 const username = e.currentTarget.dataset.username;
-                if (confirm(`Hapus pengguna ${username}? Semua resep dan foto juga akan terhapus.`)) {
-                    deleteUser(username);
+                if (confirm(`Hapus pengguna ${username}? Semua resep miliknya juga akan terhapus.`)) {
+                    deleteUser(id, username);
                 }
             });
         });
@@ -62,6 +75,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderPagination() {
         paginationContainer.innerHTML = '';
         const pageCount = Math.ceil(filteredUsers.length / rowsPerPage);
+        if (pageCount <= 1) {
+            return;
+        }
+
         const hasPrev = currentPage > 1;
         const hasNext = currentPage < pageCount;
 
@@ -88,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             paginationContainer.appendChild(btn);
         }
-        
+
         // Nav Arrows
         const nextBtn = document.createElement('button');
         nextBtn.classList.add('pagination-btn');
@@ -101,42 +118,76 @@ document.addEventListener('DOMContentLoaded', () => {
         paginationContainer.appendChild(nextBtn);
     }
 
-    function sortUsers() {
+    function applyFilterAndRender() {
+        const term = searchInput.value.trim().toLowerCase();
+
+        filteredUsers = users.filter(u =>
+            (u.username || '').toLowerCase().includes(term) ||
+            (u.fullName || '').toLowerCase().includes(term)
+        );
+
         const val = sortSelect.value;
         filteredUsers.sort((a, b) => {
-            if (val === 'menaik') return a.name.localeCompare(b.name);
-            return b.name.localeCompare(a.name);
+            // Urutkan berdasarkan nama lengkap; jika sama, pakai username sebagai pembeda
+            const byName = (a.fullName || '').localeCompare(b.fullName || '', 'id', { sensitivity: 'base' });
+            const byUsername = (a.username || '').localeCompare(b.username || '', 'id', { sensitivity: 'base' });
+            const cmp = byName !== 0 ? byName : byUsername;
+            return val === 'menurun' ? -cmp : cmp;
         });
-        currentPage = 1;
+
+        const pageCount = Math.max(1, Math.ceil(filteredUsers.length / rowsPerPage));
+        if (currentPage > pageCount) {
+            currentPage = pageCount;
+        }
+
         renderTable();
     }
 
-    searchInput.addEventListener('input', (e) => {
-        const term = e.target.value.toLowerCase();
-        filteredUsers = users.filter(u => 
-            u.username.toLowerCase().includes(term) || 
-            u.name.toLowerCase().includes(term)
-        );
-        currentPage = 1;
-        renderTable();
-    });
+    async function loadUsers() {
+        renderStatus('Memuat data pengguna...');
+        try {
+            const response = await fetch(API_URL, {
+                headers: { 'Accept': 'application/json' }
+            });
 
-    sortSelect.addEventListener('change', sortUsers);
+            if (!response.ok) {
+                throw new Error('Gagal memuat data pengguna dari database.');
+            }
 
-    function deleteUser(username) {
-        // Placeholder logic: In real app, call API/service here
-        const index = users.findIndex(u => u.username === username);
-        if (index !== -1) {
-            users.splice(index, 1);
-            // Re-filter and re-render
-            filteredUsers = [...users];
+            users = await response.json();
             currentPage = 1;
-            renderTable();
-        } else {
-            alert(`Pengguna ${username} tidak ditemukan.`);
+            applyFilterAndRender();
+        } catch (error) {
+            renderStatus(error.message);
         }
     }
 
-    // Initial render
-    sortUsers();
+    async function deleteUser(id, username) {
+        try {
+            const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.message || `Gagal menghapus pengguna ${username}.`);
+            }
+
+            // Muat ulang data agar tabel dan jumlah resep sesuai database
+            await loadUsers();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    searchInput.addEventListener('input', () => {
+        currentPage = 1;
+        applyFilterAndRender();
+    });
+
+    sortSelect.addEventListener('change', () => {
+        currentPage = 1;
+        applyFilterAndRender();
+    });
+
+    // Initial load: ambil data dari database
+    loadUsers();
 });

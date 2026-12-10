@@ -53,18 +53,38 @@ public class JdbcRecipeRepository {
         return jdbcTemplate.query(sql, categoryRowMapper);
     }
 
-    // READ: Mengambil semua resep milik user tertentu (untuk Dashboard Pengguna)
+    // READ: Mengambil semua resep milik user tertentu (untuk Dashboard Pengguna).
+    // Kategori digabung (STRING_AGG) agar satu resep tidak tampil sebagai beberapa kartu
+    // ketika resep tersebut punya lebih dari satu kategori.
     public List<Recipe> findByUserId(Integer userId) {
         String sql = """
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
-                       c.id AS category_id, c.name AS category_name
+                       STRING_AGG(DISTINCT c.name, ', ' ORDER BY c.name) AS category_name
                 FROM recipes r
                 LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
                 LEFT JOIN categories c ON rc.category_id = c.id
                 WHERE r.user_id = ?
+                GROUP BY r.id
                 ORDER BY r.created_at DESC
                 """;
-        return jdbcTemplate.query(sql, recipeRowMapper, userId);
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Recipe recipe = new Recipe();
+            recipe.setId(rs.getInt("id"));
+            recipe.setUserId(rs.getInt("user_id"));
+            recipe.setTitle(rs.getString("title"));
+            recipe.setDescription(rs.getString("description"));
+            recipe.setInstructions(rs.getString("instructions"));
+            recipe.setPhotoPath(rs.getString("photo_path"));
+
+            Timestamp createdAt = rs.getTimestamp("created_at");
+            if (createdAt != null) {
+                recipe.setCreatedAt(createdAt.toLocalDateTime());
+            }
+
+            recipe.setCategoryName(rs.getString("category_name"));
+            return recipe;
+        }, userId);
     }
 
     // READ ONE: Mengambil 1 resep milik user tertentu (untuk form Edit)
@@ -156,18 +176,26 @@ public class JdbcRecipeRepository {
         return queryRecipes(categoryId, keyword, null);
     }
 
-    private List<Recipe> queryRecipes(Integer categoryId, String keyword, Integer limit) {
-        StringBuilder sql = new StringBuilder("""
-                SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
-                    MAX(u.full_name) AS author_name,
-                    STRING_AGG(DISTINCT c.name, ', ' ORDER BY c.name) AS category_name
-                FROM recipes r
-                JOIN users u ON r.user_id = u.id
-                LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
-                LEFT JOIN categories c ON rc.category_id = c.id
-                """);
+    // READ satu halaman resep (Untuk paginasi halaman Lihat Semua)
+    public List<Recipe> findRecipesPage(Integer categoryId, String keyword, int page, int pageSize) {
+        int safePage = Math.max(1, page);
+        int offset = (safePage - 1) * pageSize;
+        return queryRecipes(categoryId, keyword, pageSize, offset);
+    }
 
+    // COUNT: jumlah total resep yang cocok dengan filter (untuk menghitung jumlah halaman)
+    public int countRecipes(Integer categoryId, String keyword) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM recipes r");
         List<Object> params = new ArrayList<>();
+
+        appendRecipeFilters(sql, categoryId, keyword, params);
+
+        Integer total = jdbcTemplate.queryForObject(sql.toString(), Integer.class, params.toArray());
+        return total == null ? 0 : total;
+    }
+
+    // Menambahkan kondisi filter kategori & kata kunci ke query (dipakai list maupun count)
+    private void appendRecipeFilters(StringBuilder sql, Integer categoryId, String keyword, List<Object> params) {
         List<String> conditions = new ArrayList<>();
 
         if (categoryId != null) {
@@ -185,12 +213,37 @@ public class JdbcRecipeRepository {
         if (!conditions.isEmpty()) {
             sql.append(" WHERE ").append(String.join(" AND ", conditions));
         }
+    }
+
+    private List<Recipe> queryRecipes(Integer categoryId, String keyword, Integer limit) {
+        return queryRecipes(categoryId, keyword, limit, null);
+    }
+
+    private List<Recipe> queryRecipes(Integer categoryId, String keyword, Integer limit, Integer offset) {
+        StringBuilder sql = new StringBuilder("""
+                SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
+                    MAX(u.full_name) AS author_name,
+                    STRING_AGG(DISTINCT c.name, ', ' ORDER BY c.name) AS category_name
+                FROM recipes r
+                JOIN users u ON r.user_id = u.id
+                LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
+                LEFT JOIN categories c ON rc.category_id = c.id
+                """);
+
+        List<Object> params = new ArrayList<>();
+
+        appendRecipeFilters(sql, categoryId, keyword, params);
 
         sql.append(" GROUP BY r.id ORDER BY r.created_at DESC");
 
         if (limit != null) {
             sql.append(" LIMIT ?");
             params.add(limit);
+
+            if (offset != null) {
+                sql.append(" OFFSET ?");
+                params.add(offset);
+            }
         }
 
         return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> {

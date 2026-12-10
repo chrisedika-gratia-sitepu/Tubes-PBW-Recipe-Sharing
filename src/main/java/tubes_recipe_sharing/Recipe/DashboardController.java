@@ -117,8 +117,13 @@ public class DashboardController {
         }
 
         try {
-            // Simpan file foto ke disk dan dapatkan path URL-nya
+            // Simpan file foto ke disk dan dapatkan path URL-nya.
+            // Kolom photo_path di database NOT NULL, jadi jika user tidak upload foto
+            // gunakan gambar default agar resep tetap bisa disimpan.
             String photoPath = savePhoto(photo);
+            if (photoPath == null) {
+                photoPath = "/images/contoh-makan.jpeg";
+            }
 
             // Bungkus seluruh input form ke dalam objek model Recipe
             Recipe recipe = new Recipe();
