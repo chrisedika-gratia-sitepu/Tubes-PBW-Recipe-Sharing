@@ -1,27 +1,178 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Recipe Sharing</title>
+    <title>Dashboard Pengguna - Recipe Sharing</title>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
-<body>
 
-    <header>
-        <h1>Recipe Sharing App</h1>
-        <a th:href="@{/logout}" class="logout-btn">Logout</a>
+<body>
+    <!-- Navbar: Disesuaikan persis dengan gaya homepage.html -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="logo-link">
+                <h1 class="logo">Recipe <span>Sharing</span></h1>
+            </a>
+
+            <nav>
+                <ul class="navbar-list">
+                    <li><a th:href="@{/}">Beranda</a></li>
+                    <li><a th:href="@{/dashboard}" class="active">Dapur Saya</a></li>
+                </ul>
+            </nav>
+
+            <div class="navbar-actions">
+                <span class="user-greeting">Halo, <strong th:text="${user.fullName}">Pengguna</strong></span>
+                <a th:href="@{/logout}" class="btn-logout">Logout</a>
+            </div>
+        </div>
     </header>
 
-    <main>
-        <h2>Selamat datang, <span th:text="${user.fullName}">Nama Pengguna</span>!</h2>
-        <span class="badge" th:text="'Role: ' + ${user.role}">Role: USER</span>
+    <main class="dashboard-wrapper">
+        <!-- Ringkasan Profil & Statistik Akun -->
+        <section class="profile-banner">
+            <div class="profile-info">
+                <span class="role-badge" th:text="${user.role}">USER</span>
+                <h2>Dapur Pribadi <span th:text="${user.fullName}">Nama Pengguna</span></h2>
+                <p>Username: <strong th:text="${user.username}">username</strong> &bull; Kelola dan bagikan resep andalanmu ke seluruh pengguna.</p>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <span class="stat-number" th:text="${#lists.size(recipes)}">0</span>
+                    <span class="stat-label">Resep Dibagikan</span>
+                </div>
+            </div>
+        </section>
 
-        <div class="info-box">
-            <p><strong>Username:</strong> <span th:text="${user.username}">username</span></p>
-            <p><strong>Status Autentikasi:</strong> Berhasil masuk dan terhubung ke database PostgreSQL.</p>
+        <!-- Notifikasi Sukses / Error (Flash Attributes dari Controller) -->
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <!-- Grid Utama: Form di Kiri, Daftar Resep Saya di Kanan -->
+        <div class="dashboard-grid">
+
+            <!-- KOLOM KIRI: Form Tambah / Edit Resep -->
+            <section class="form-panel">
+                <div class="panel-header">
+                    <h3 th:text="${editRecipe != null} ? 'Edit Resep' : 'Bagikan Resep Baru'">Bagikan Resep Baru</h3>
+                    <a th:if="${editRecipe != null}" th:href="@{/dashboard}" class="btn-cancel-edit">Batal Edit</a>
+                </div>
+
+                <!-- enctype="multipart/form-data" wajib ada untuk upload file foto -->
+                <form th:action="${editRecipe != null} ? @{/dashboard/recipes/update/{id}(id=${editRecipe.id})} : @{/dashboard/recipes}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="recipe-form">
+
+                    <div class="form-group">
+                        <label for="title">Judul Resep <span class="required">*</span></label>
+                        <input type="text" id="title" name="title" maxlength="150" required
+                               placeholder="Contoh: Nasi Goreng Kampung Spesial"
+                               th:value="${editRecipe != null} ? ${editRecipe.title} : ''">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="categoryId">Kategori Masakan <span class="required">*</span></label>
+                        <select id="categoryId" name="categoryId" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name}"
+                                    th:selected="${editRecipe != null and editRecipe.categoryId == cat.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Deskripsi Singkat <span class="required">*</span> <small>(maks. 100 karakter)</small></label>
+                        <input type="text" id="description" name="description" maxlength="100" required
+                               placeholder="Ringkasan menggugah selera tentang masakan ini..."
+                               th:value="${editRecipe != null} ? ${editRecipe.description} : ''">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instructions">Bahan-bahan &amp; Langkah Pembuatan <span class="required">*</span></label>
+                        <textarea id="instructions" name="instructions" rows="6" required
+                                  placeholder="Bahan:&#10;- 2 piring nasi putih&#10;- 2 siung bawang putih&#10;&#10;Langkah:&#10;1. Tumis bumbu hingga harum..."
+                                  th:text="${editRecipe != null} ? ${editRecipe.instructions} : ''"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photo">Foto Masakan <small th:if="${editRecipe != null}">(kosongkan jika tidak ingin mengganti foto)</small></label>
+                        <input type="file" id="photo" name="photo" accept="image/*">
+                    </div>
+
+                    <button type="submit" class="btn-submit"
+                            th:text="${editRecipe != null} ? 'Simpan Perubahan' : 'Publikasikan Resep'">
+                        Publikasikan Resep
+                    </button>
+                </form>
+            </section>
+
+            <!-- KOLOM KANAN: Daftar Resep Milik Pengguna yang Login -->
+            <section class="recipes-panel">
+                <div class="panel-header">
+                    <h3>Resep Saya (<span th:text="${#lists.size(recipes)}">0</span>)</h3>
+                </div>
+
+                <!-- Tampilan jika user belum punya resep sama sekali -->
+                <div th:if="${#lists.isEmpty(recipes)}" class="empty-state">
+                    <h4>Belum ada resep di dapurmu</h4>
+                    <p>Mulai bagikan resep pertamamu melalui formulir di sebelah kiri!</p>
+                </div>
+
+                <!-- Grid Kartu Resep -->
+                <div th:if="${!#lists.isEmpty(recipes)}" class="my-recipes-grid">
+                    <article class="recipe-card" th:each="recipe : ${recipes}">
+                        <img th:src="${recipe.photoPath != null} ? @{${recipe.photoPath}} : @{/images/contoh-makan.jpeg}"
+                             th:alt="${recipe.title}">
+
+                        <div class="recipe-card-body">
+                            <div class="card-meta">
+                                <span class="category-tag"
+                                      th:text="${recipe.categoryName != null} ? ${recipe.categoryName} : 'Umum'">
+                                    Kategori
+                                </span>
+                                <span class="date-tag"
+                                      th:if="${recipe.createdAt != null}"
+                                      th:text="${#temporals.format(recipe.createdAt, 'dd MMM yyyy')}">
+                                    08 Des 2026
+                                </span>
+                            </div>
+
+                            <h4 class="recipe-title" th:text="${recipe.title}">Judul Resep</h4>
+                            <p class="recipe-desc" th:text="${recipe.description}">Deskripsi singkat resep...</p>
+
+                            <div class="card-actions">
+                                <a th:href="@{/dashboard/recipes/edit/{id}(id=${recipe.id})}" class="btn-edit">Edit</a>
+
+                                <form th:action="@{/dashboard/recipes/delete/{id}(id=${recipe.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Yakin ingin menghapus resep ini?');">
+                                    <button type="submit" class="btn-delete">Hapus</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
         </div>
     </main>
 
+    <!-- Footer: Serasi dengan homepage.html -->
+    <footer class="footer">
+        <div class="container-footer">
+            <div class="logo-text">
+                <h2 class="logo-footer">Recipe Sharing</h2>
+                <p class="text">Bagikan resep favoritmu dan inspirasi orang lain untuk memasak.</p>
+            </div>
+        </div>
+        <hr>
+        <p class="simbol">&copy; Recipe Sharing</p>
+    </footer>
 </body>
+
 </html>

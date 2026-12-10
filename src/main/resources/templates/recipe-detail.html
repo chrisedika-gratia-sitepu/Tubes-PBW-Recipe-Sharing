@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${recipe.title} + ' - Recipe Sharing'">Detail Resep</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="logo-link">
+                <h1 class="logo">Recipe <span>Sharing</span></h1>
+            </a>
+            <nav>
+                <ul class="navbar-list">
+                    <li><a th:href="@{/}">Beranda</a></li>
+                    <li th:if="${user != null}"><a th:href="@{/dashboard}">Dapur Saya</a></li>
+                </ul>
+            </nav>
+            <div class="navbar-actions">
+                <a th:if="${user == null}" th:href="@{/login}" class="btn-submit" style="text-decoration:none; padding:8px 18px;">Login</a>
+                <a th:if="${user != null}" th:href="@{/dashboard}" class="btn-submit" style="text-decoration:none; padding:8px 18px;">Dapur Saya</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-wrapper" style="max-width: 850px;">
+        <a th:href="@{/}" style="display:inline-block; margin-bottom:16px; color:var(--accent); text-decoration:none; font-weight:600;">&larr; Kembali ke Beranda</a>
+
+        <article class="recipes-panel" style="padding: 32px;">
+            <img th:src="${recipe.photoPath != null} ? @{${recipe.photoPath}} : @{/images/contoh-makan.jpeg}"
+                 th:alt="${recipe.title}"
+                 style="width:100%; max-height:380px; object-fit:cover; border-radius:12px; margin-bottom:20px;">
+
+            <div class="card-meta" style="margin-bottom: 12px;">
+                <span class="category-tag" th:text="${recipe.categoryName != null} ? ${recipe.categoryName} : 'Umum'">Kategori</span>
+                <span class="date-tag">
+                    Oleh <strong th:text="${recipe.authorName}">Pembuat</strong>
+                    <span th:if="${recipe.createdAt != null}" th:text="' • ' + ${#temporals.format(recipe.createdAt, 'dd MMM yyyy')}"></span>
+                </span>
+            </div>
+
+            <h1 style="font-size:1.85rem; margin-bottom:12px; color:var(--text);" th:text="${recipe.title}">Judul Resep</h1>
+            <p style="font-size:1rem; color:var(--text-muted); margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border);"
+               th:text="${recipe.description}">Deskripsi</p>
+
+            <h3 style="font-size:1.15rem; margin-bottom:12px; color:var(--text);">Bahan &amp; Langkah Pembuatan</h3>
+            <div style="white-space: pre-line; line-height:1.75; color:var(--text); background:var(--bg); padding:20px; border-radius:12px; border:1px solid var(--border);"
+                 th:text="${recipe.instructions}">
+                Instruksi lengkap...
+            </div>
+        </article>
+    </main>
+</body>
+
+</html>

@@ -63,21 +63,7 @@ public class LoginController {
         }
     }
 
-    // menampilkan halaman dashboard setelah berhasil login (GET /dashboard)
-    @GetMapping("/dashboard")
-    public String dashboardView(HttpSession session, Model model) {
-        // mengambil data pengguna dari session
-        User user = (User) session.getAttribute("user");
-
-        // jika belum login, paksa kembali ke halaman login
-        if (user == null) {
-            return "redirect:/login";
-        }
-
-        // mengirimkan data user (termasuk role-nya) ke dashboard.html
-        model.addAttribute("user", user);
-        return "dashboard";
-    }
+ 
 
     // menghapus sesi pengguna saat keluar (GET /logout)
     @GetMapping("/logout")
