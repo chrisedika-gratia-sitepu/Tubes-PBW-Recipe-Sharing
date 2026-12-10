@@ -163,6 +163,21 @@
         </div>
     </main>
 
+    <!-- Mode edit: gulir otomatis ke formulir dan fokuskan judul resep -->
+    <script th:if="${editRecipe != null}">
+        document.addEventListener('DOMContentLoaded', function () {
+            const formPanel = document.querySelector('.form-panel');
+            if (formPanel) {
+                formPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            const titleInput = document.getElementById('title');
+            if (titleInput) {
+                titleInput.focus({ preventScroll: true });
+                titleInput.select();
+            }
+        });
+    </script>
+
     <!-- Footer: Serasi dengan homepage.html -->
     <footer class="footer">
         <div class="container-footer">
