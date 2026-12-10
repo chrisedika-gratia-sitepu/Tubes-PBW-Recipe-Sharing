@@ -25,17 +25,23 @@
             </nav>
 
             <div class="navbar-actions">
-                <div class="kategori-group">
-                    <select name="kategori" id="kategori">
-                        <option value="">Semua Kategori</option>
-                        <option value="vegetarian">Vegetarian</option>
-                        <option value="pedas">Pedas</option>
-                        <option value="tradisional">Tradisional</option>
-                    </select>
-                </div>
-                <div class="search-group">
-                    <input type="search" name="cari-resep" id="cari-resep" placeholder="Cari resep...">
-                </div>
+                <form class="filter-form" th:action="@{/}" method="get">
+                    <div class="kategori-group">
+                        <select name="kategori" id="kategori" onchange="this.form.submit()">
+                            <option value="">Semua Kategori</option>
+                            <option th:each="category : ${categories}"
+                                    th:value="${category.id}"
+                                    th:text="${category.name}"
+                                    th:selected="${selectedKategori != null and selectedKategori == category.id}">
+                                Nama Kategori
+                            </option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <input type="search" name="cari-resep" id="cari-resep"
+                               placeholder="Cari resep..." th:value="${kataKunci}">
+                    </div>
+                </form>
                 <a th:if="${user == null}" th:href="@{/login}" class="btn-login">Login</a>
                 <a th:if="${user != null}" th:href="@{/dashboard}" class="btn-login">Dapur Saya</a>
             </div>

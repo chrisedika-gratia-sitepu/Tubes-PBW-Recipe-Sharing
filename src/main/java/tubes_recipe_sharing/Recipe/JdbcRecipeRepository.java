@@ -1,6 +1,7 @@
 package tubes_recipe_sharing.Recipe;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -141,7 +142,12 @@ public class JdbcRecipeRepository {
 
         // READ ALL (Untuk Beranda): Ambil resep terbaru beserta nama pembuat & kategorinya
     public List<Recipe> findLatestRecipes(int limit) {
-        String sql = """
+        return findRecipes(null, null, limit);
+    }
+
+    // READ dengan filter (Untuk Beranda): filter berdasarkan kategori dan/atau kata kunci judul/deskripsi
+    public List<Recipe> findRecipes(Integer categoryId, String keyword, int limit) {
+        StringBuilder sql = new StringBuilder("""
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
                     c.id AS category_id, c.name AS category_name,
                     u.full_name AS author_name
@@ -149,15 +155,35 @@ public class JdbcRecipeRepository {
                 JOIN users u ON r.user_id = u.id
                 LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
                 LEFT JOIN categories c ON rc.category_id = c.id
-                ORDER BY r.created_at DESC
-                LIMIT ?
-                """;
-        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+                """);
+
+        List<Object> params = new ArrayList<>();
+        List<String> conditions = new ArrayList<>();
+
+        if (categoryId != null) {
+            conditions.add("c.id = ?");
+            params.add(categoryId);
+        }
+
+        if (keyword != null && !keyword.isBlank()) {
+            conditions.add("(LOWER(r.title) LIKE ? OR LOWER(r.description) LIKE ?)");
+            String like = "%" + keyword.trim().toLowerCase() + "%";
+            params.add(like);
+            params.add(like);
+        }
+
+        if (!conditions.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", conditions));
+        }
+
+        sql.append(" ORDER BY r.created_at DESC LIMIT ?");
+        params.add(limit);
+
+        return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> {
             Recipe recipe = recipeRowMapper.mapRow(rs, rowNum);
             recipe.setAuthorName(rs.getString("author_name"));
             return recipe;
-        }, limit);
-        
+        }, params.toArray());
     }
     // READ PUBLIC ONE (Untuk Halaman Detail Resep): Ambil 1 resep beserta nama pembuat & kategorinya
     public Optional<Recipe> findPublicById(Integer recipeId) {
