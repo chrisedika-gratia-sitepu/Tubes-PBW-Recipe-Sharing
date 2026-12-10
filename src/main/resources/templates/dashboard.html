@@ -1,23 +1,35 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Recipe Sharing</title>
+    <title>Dashboard Pengguna - Recipe Sharing</title>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
-<body>
 
-    <header>
-        <h1>Recipe Sharing App</h1>
-        <a th:href="@{/logout}" class="logout-btn">Logout</a>
+<body>
+    <!-- Navbar: Disesuaikan persis dengan gaya homepage.html -->
+    <header class="navbar">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="logo-link">
+                <h1 class="logo">Recipe <span>Sharing</span></h1>
+            </a>
+
+            <nav>
+                <ul class="navbar-list">
+                    <li><a th:href="@{/}">Beranda</a></li>
+                    <li><a th:href="@{/dashboard}" class="active">Dapur Saya</a></li>
+                </ul>
+            </nav>
+
+            <div class="navbar-actions">
+                <span class="user-greeting">Halo, <strong th:text="${user.fullName}">Pengguna</strong></span>
+                <a th:href="@{/logout}" class="btn-logout">Logout</a>
+            </div>
+        </div>
     </header>
 
-<<<<<<< HEAD
-    <main>
-        <h2>Selamat datang, <span th:text="${user.fullName}">Nama Pengguna</span>!</h2>
-        <span class="badge" th:text="'Role: ' + ${user.role}">Role: USER</span>
-=======
     <main class="dashboard-wrapper">
         <!-- Ringkasan Profil & Statistik Akun -->
         <section class="profile-banner">
@@ -146,13 +158,21 @@
                     </article>
                 </div>
             </section>
->>>>>>> 932d9f5 (pebaikan struktur folder dan homepage)
 
-        <div class="info-box">
-            <p><strong>Username:</strong> <span th:text="${user.username}">username</span></p>
-            <p><strong>Status Autentikasi:</strong> Berhasil masuk dan terhubung ke database PostgreSQL.</p>
         </div>
     </main>
 
+    <!-- Footer: Serasi dengan homepage.html -->
+    <footer class="footer">
+        <div class="container-footer">
+            <div class="logo-text">
+                <h2 class="logo-footer">Recipe Sharing</h2>
+                <p class="text">Bagikan resep favoritmu dan inspirasi orang lain untuk memasak.</p>
+            </div>
+        </div>
+        <hr>
+        <p class="simbol">&copy; Recipe Sharing</p>
+    </footer>
 </body>
+
 </html>

@@ -33,17 +33,9 @@
                                 th:text="${cat.name}">Kategori</option>
                     </select>
                 </div>
-                <!-- Ini hanya muncuk di lihat semua  -->
-                <!-- <div class="search-group">
-                    <input type="search" name="cari-resep" id="cari-resep" placeholder="Cari resep...">
-<<<<<<< HEAD
-                </div>
-                <button type="button">Login</button>
-=======
-                </div> -->
+                <!-- Kolom pencarian hanya ditampilkan di halaman "Lihat Semua" -->
                 <a th:if="${user == null}" th:href="@{/login}" class="btn-login">Login</a>
                 <a th:if="${user != null}" th:href="@{/dashboard}" class="btn-login">Dapur Saya</a>
->>>>>>> 932d9f5 (pebaikan struktur folder dan homepage)
             </div>
         </div>
     </header>
@@ -53,7 +45,7 @@
         <div class="slide active" th:style="'background-image: url(' + @{/images/hero-ayam-goreng.jpg} + ');'">
             <div class="slide-content">
                 <h2>Bagikan Resep, Sebarkan Kebahagiaan</h2>
-                <button class="btn-share">Bagikan Resep</button>
+                <a th:href="@{/dashboard}" class="btn-share" style="text-decoration: none; display: inline-block;">Bagikan Resep</a>
             </div>
         </div>
         <div class="slide" th:style="'background-image: url(' + @{/images/hero-nasi-goreng.jpg} + ');'">
@@ -89,61 +81,19 @@
             <a href="/recipes">Lihat Semua &rarr;</a>
         </div>
 
-<<<<<<< HEAD
         <div class="resep-container">
-            <!-- Resep 1 -->
-            <article class="resep">
-                <img th:src="@{/images/contoh-makan.jpeg}" alt="Nasi Goreng">
+            <!-- Kartu dinamis dari database PostgreSQL -->
+            <article class="resep" th:each="recipe : ${latestRecipes}">
+                <img th:src="${recipe.photoPath != null ? recipe.photoPath : '/images/contoh-makan.jpeg'}"
+                     th:alt="${recipe.title}">
                 <div class="resep-content">
-                    <h3 class="title">Nasi Goreng</h3>
+                    <h3 class="title" th:text="${recipe.title}">Judul Resep</h3>
                     <div class="pengguna-kategori">
-                        <p class="by">Dodo Dion</p>
-                        <p class="kategori-makanan">Tradisional</p>
+                        <p class="by" th:text="${recipe.authorName}">Nama Pembuat</p>
+                        <p class="kategori-makanan"
+                           th:text="${recipe.categoryName != null ? recipe.categoryName : 'Umum'}">Kategori</p>
                     </div>
-                    <a href="/recipes/1">Lihat Resep &rarr;</a>
-                </div>
-            </article>
-=======
-       <div class="resep-container">
-    <!-- Kartu dinamis dari database PostgreSQL -->
-    <article class="resep" th:each="recipe : ${latestRecipes}">
-        <img th:src="${recipe.photoPath != null ? recipe.photoPath : '/images/contoh-makan.jpeg'}"
-             th:alt="${recipe.title}">
-        <div class="resep-content">
-            <h3 class="title" th:text="${recipe.title}">Judul Resep</h3>
-            <div class="pengguna-kategori">
-                <p class="by" th:text="${recipe.authorName}">Nama Pembuat</p>
-                <p class="kategori-makanan"
-                   th:text="${recipe.categoryName != null ? recipe.categoryName : 'Umum'}">Kategori</p>
-            </div>
-            <a th:href="@{/recipes/{id}(id=${recipe.id})}">Lihat Resep &rarr;</a>
-        </div>
-    </article>
->>>>>>> 932d9f5 (pebaikan struktur folder dan homepage)
-
-            <!-- Resep 2 -->
-            <article class="resep">
-                <img th:src="@{/images/contoh-makan.jpeg}" alt="Ayam Rica-rica">
-                <div class="resep-content">
-                    <h3 class="title">Ayam Rica-rica</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Winta Yuli</p>
-                        <p class="kategori-makanan">Pedas</p>
-                    </div>
-                    <a href="/recipes/2">Lihat Resep &rarr;</a>
-                </div>
-            </article>
-
-            <!-- Resep 3 -->
-            <article class="resep">
-                <img th:src="@{/images/contoh-makan.jpeg}" alt="Salad Buah">
-                <div class="resep-content">
-                    <h3 class="title">Salad Buah</h3>
-                    <div class="pengguna-kategori">
-                        <p class="by">Dewi lestari</p>
-                        <p class="kategori-makanan">Vegetarian</p>
-                    </div>
-                    <a href="/recipes/3">Lihat Resep &rarr;</a>
+                    <a th:href="@{/recipes/{id}(id=${recipe.id})}">Lihat Resep &rarr;</a>
                 </div>
             </article>
         </div>
