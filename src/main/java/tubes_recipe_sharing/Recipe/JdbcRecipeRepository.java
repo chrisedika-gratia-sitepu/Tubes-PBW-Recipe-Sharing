@@ -148,6 +148,15 @@ public class JdbcRecipeRepository {
     // READ dengan filter (Untuk Beranda): filter berdasarkan kategori dan/atau kata kunci judul/deskripsi.
     // Kategori digabung (STRING_AGG) agar resep dengan banyak kategori tidak tampil sebagai kartu ganda.
     public List<Recipe> findRecipes(Integer categoryId, String keyword, int limit) {
+        return queryRecipes(categoryId, keyword, limit);
+    }
+
+    // READ semua resep tanpa batas (Untuk halaman Lihat Semua)
+    public List<Recipe> findRecipes(Integer categoryId, String keyword) {
+        return queryRecipes(categoryId, keyword, null);
+    }
+
+    private List<Recipe> queryRecipes(Integer categoryId, String keyword, Integer limit) {
         StringBuilder sql = new StringBuilder("""
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
                     MAX(u.full_name) AS author_name,
@@ -177,8 +186,12 @@ public class JdbcRecipeRepository {
             sql.append(" WHERE ").append(String.join(" AND ", conditions));
         }
 
-        sql.append(" GROUP BY r.id ORDER BY r.created_at DESC LIMIT ?");
-        params.add(limit);
+        sql.append(" GROUP BY r.id ORDER BY r.created_at DESC");
+
+        if (limit != null) {
+            sql.append(" LIMIT ?");
+            params.add(limit);
+        }
 
         return jdbcTemplate.query(sql.toString(), (rs, rowNum) -> {
             Recipe recipe = new Recipe();

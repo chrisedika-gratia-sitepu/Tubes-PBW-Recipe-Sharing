@@ -18,8 +18,8 @@
 
             <nav>
                 <ul class="navbar-list">
-                    <li><a href="#" class="active">Beranda</a></li>
-                    <li><a href="#">Resep</a></li>
+                    <li><a th:href="@{/}" class="active">Beranda</a></li>
+                    <li><a th:href="@{/recipes}">Resep</a></li>
                     <li><a href="#">Tentang Kami</a></li>
                 </ul>
             </nav>
@@ -86,7 +86,7 @@
     <section class="hero-resep">
         <div class="resep-header">
             <h2>Resep</h2>
-            <a href="/recipes">Lihat Semua &rarr;</a>
+            <a th:href="@{/recipes}">Lihat Semua &rarr;</a>
         </div>
 
        <div class="resep-container">
