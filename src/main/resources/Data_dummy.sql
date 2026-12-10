@@ -8,12 +8,12 @@
 -- Password seluruh akun: password123
 
 INSERT INTO users (username, full_name, password_hash, role) VALUES
-('admin', 'Administrator', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'),
-('budi', 'Budi Santoso', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-('siti', 'Siti Rahmawati', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-('andi', 'Andi Pratama', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-('rina', 'Rina Amelia', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user'),
-('dika', 'Dika Saputra', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user');
+('admin', 'Administrator', '$2a$10$yqsS1xojjdFsRdjtAKG/w.cmnV4An3Umwk4WDk19jKq86z6v3Ifg6', 'admin'),
+('budi', 'Budi Santoso', '$2a$10$yqsS1xojjdFsRdjtAKG/w.cmnV4An3Umwk4WDk19jKq86z6v3Ifg6', 'user'),
+('siti', 'Siti Rahmawati', '$2a$10$yqsS1xojjdFsRdjtAKG/w.cmnV4An3Umwk4WDk19jKq86z6v3Ifg6', 'user'),
+('andi', 'Andi Pratama', '$2a$10$yqsS1xojjdFsRdjtAKG/w.cmnV4An3Umwk4WDk19jKq86z6v3Ifg6', 'user'),
+('rina', 'Rina Amelia', '$2a$10$yqsS1xojjdFsRdjtAKG/w.cmnV4An3Umwk4WDk19jKq86z6v3Ifg6', 'user'),
+('dika', 'Dika Saputra', '$2a$10$yqsS1xojjdFsRdjtAKG/w.cmnV4An3Umwk4WDk19jKq86z6v3Ifg6', 'user');
 
 -- 2. CATEGORIES
 
