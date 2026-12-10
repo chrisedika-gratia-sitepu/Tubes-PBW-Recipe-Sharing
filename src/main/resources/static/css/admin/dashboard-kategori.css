@@ -30,6 +30,8 @@ body {
     background-color: var(--surface);
     border-right: 1px solid var(--border);
     padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar h2 {
@@ -52,6 +54,21 @@ body {
     background-color: var(--bg);
     color: var(--accent);
     font-weight: 500;
+}
+
+.sidebar .logout-btn {
+    margin-top: auto;
+    text-align: center;
+    font-weight: 600;
+    color: #dc2626;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.sidebar .logout-btn:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
 }
 
 .container-manajemen-kategori {
