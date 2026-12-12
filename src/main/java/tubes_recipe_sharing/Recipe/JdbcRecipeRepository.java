@@ -47,15 +47,19 @@ public class JdbcRecipeRepository {
         return recipe;
     };
 
-    // Mengambil semua daftar kategori untuk dropdown form
+    // Mengambil semua daftar kategori untuk form
     public List<Category> findAllCategories() {
         String sql = "SELECT id, name FROM categories ORDER BY name ASC";
         return jdbcTemplate.query(sql, categoryRowMapper);
     }
 
+    // Helper: Mengambil daftar ID kategori milik satu resep (untuk auto-centang checkbox saat Edit)
+    public List<Integer> findCategoryIdsByRecipeId(Integer recipeId) {
+        String sql = "SELECT category_id FROM recipe_categories WHERE recipe_id = ? ORDER BY category_id ASC";
+        return jdbcTemplate.queryForList(sql, Integer.class, recipeId);
+    }
+
     // READ: Mengambil semua resep milik user tertentu (untuk Dashboard Pengguna).
-    // Kategori digabung (STRING_AGG) agar satu resep tidak tampil sebagai beberapa kartu
-    // ketika resep tersebut punya lebih dari satu kategori.
     public List<Recipe> findByUserId(Integer userId) {
         String sql = """
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
@@ -83,25 +87,80 @@ public class JdbcRecipeRepository {
             }
 
             recipe.setCategoryName(rs.getString("category_name"));
+            recipe.setCategoryIds(findCategoryIdsByRecipeId(recipe.getId()));
             return recipe;
         }, userId);
     }
 
-    // READ ONE: Mengambil 1 resep milik user tertentu (untuk form Edit)
+    // SEARCH (Dashboard Pengguna): Mencari resep milik user tertentu berdasarkan judul atau deskripsi
+    public List<Recipe> searchByUserIdAndKeyword(Integer userId, String keyword) {
+        String sql = """
+                SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
+                       STRING_AGG(DISTINCT c.name, ', ' ORDER BY c.name) AS category_name
+                FROM recipes r
+                LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
+                LEFT JOIN categories c ON rc.category_id = c.id
+                WHERE r.user_id = ?
+                  AND (r.title ILIKE ? OR r.description ILIKE ?)
+                GROUP BY r.id
+                ORDER BY r.created_at DESC
+                """;
+
+        String pattern = "%" + keyword.trim() + "%";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Recipe recipe = new Recipe();
+            recipe.setId(rs.getInt("id"));
+            recipe.setUserId(rs.getInt("user_id"));
+            recipe.setTitle(rs.getString("title"));
+            recipe.setDescription(rs.getString("description"));
+            recipe.setInstructions(rs.getString("instructions"));
+            recipe.setPhotoPath(rs.getString("photo_path"));
+
+            Timestamp createdAt = rs.getTimestamp("created_at");
+            if (createdAt != null) {
+                recipe.setCreatedAt(createdAt.toLocalDateTime());
+            }
+
+            recipe.setCategoryName(rs.getString("category_name"));
+            recipe.setCategoryIds(findCategoryIdsByRecipeId(recipe.getId()));
+            return recipe;
+        }, userId, pattern, pattern);
+    }
+
+    // READ ONE: Mengambil 1 resep milik user tertentu (untuk form Edit) lengkap dengan daftar categoryIds
     public Optional<Recipe> findByIdAndUserId(Integer recipeId, Integer userId) {
         String sql = """
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,
-                       c.id AS category_id, c.name AS category_name
+                       STRING_AGG(DISTINCT c.name, ', ' ORDER BY c.name) AS category_name
                 FROM recipes r
                 LEFT JOIN recipe_categories rc ON r.id = rc.recipe_id
                 LEFT JOIN categories c ON rc.category_id = c.id
                 WHERE r.id = ? AND r.user_id = ?
+                GROUP BY r.id
                 """;
-        List<Recipe> results = jdbcTemplate.query(sql, recipeRowMapper, recipeId, userId);
+        List<Recipe> results = jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Recipe recipe = new Recipe();
+            recipe.setId(rs.getInt("id"));
+            recipe.setUserId(rs.getInt("user_id"));
+            recipe.setTitle(rs.getString("title"));
+            recipe.setDescription(rs.getString("description"));
+            recipe.setInstructions(rs.getString("instructions"));
+            recipe.setPhotoPath(rs.getString("photo_path"));
+
+            Timestamp createdAt = rs.getTimestamp("created_at");
+            if (createdAt != null) {
+                recipe.setCreatedAt(createdAt.toLocalDateTime());
+            }
+
+            recipe.setCategoryName(rs.getString("category_name"));
+            recipe.setCategoryIds(findCategoryIdsByRecipeId(recipe.getId()));
+            return recipe;
+        }, recipeId, userId);
+
         return results.stream().findFirst();
     }
 
-    // CREATE: Menyimpan resep baru ke tabel recipes + relasinya ke recipe_categories
+    // CREATE: Menyimpan resep baru ke tabel recipes + banyak relasi ke recipe_categories
     public void save(Recipe recipe) {
         String insertRecipeSql = """
                 INSERT INTO recipes (user_id, title, description, instructions, photo_path)
@@ -119,13 +178,12 @@ public class JdbcRecipeRepository {
                 recipe.getPhotoPath()
         );
 
-        if (newRecipeId != null && recipe.getCategoryId() != null) {
-            String insertCategorySql = "INSERT INTO recipe_categories (recipe_id, category_id) VALUES (?, ?)";
-            jdbcTemplate.update(insertCategorySql, newRecipeId, recipe.getCategoryId());
+        if (newRecipeId != null) {
+            saveRecipeCategories(newRecipeId, recipe);
         }
     }
 
-    // UPDATE: Memperbarui data resep & kategorinya (hanya jika milik user tersebut)
+    // UPDATE: Memperbarui data resep & banyak kategorinya (hanya jika milik user tersebut)
     public void update(Recipe recipe) {
         String updateRecipeSql = """
                 UPDATE recipes
@@ -143,34 +201,39 @@ public class JdbcRecipeRepository {
                 recipe.getUserId()
         );
 
-        // Jika resep berhasil diupdate, sinkronkan relasi kategorinya.
-        // Relasi lama selalu dilepas; kategori baru dimasukkan jika ada.
         if (updatedRows > 0) {
             jdbcTemplate.update("DELETE FROM recipe_categories WHERE recipe_id = ?", recipe.getId());
-
-            if (recipe.getCategoryId() != null) {
-                jdbcTemplate.update(
-                        "INSERT INTO recipe_categories (recipe_id, category_id) VALUES (?, ?)",
-                        recipe.getId(),
-                        recipe.getCategoryId()
-                );
-            }
+            saveRecipeCategories(recipe.getId(), recipe);
         }
     }
 
-    // DELETE: Menghapus resep milik user tersebut (relasi di recipe_categories otomatis ikut terhapus karena ON DELETE CASCADE)
+    // Helper: Menyimpan daftar kategori (multi-kategori) ke tabel recipe_categories
+    private void saveRecipeCategories(Integer recipeId, Recipe recipe) {
+        String insertCategorySql = "INSERT INTO recipe_categories (recipe_id, category_id) VALUES (?, ?)";
+
+        if (recipe.getCategoryIds() != null && !recipe.getCategoryIds().isEmpty()) {
+            for (Integer catId : recipe.getCategoryIds()) {
+                if (catId != null) {
+                    jdbcTemplate.update(insertCategorySql, recipeId, catId);
+                }
+            }
+        } else if (recipe.getCategoryId() != null) {
+            jdbcTemplate.update(insertCategorySql, recipeId, recipe.getCategoryId());
+        }
+    }
+
+    // DELETE: Menghapus resep milik user tersebut
     public void deleteByIdAndUserId(Integer recipeId, Integer userId) {
         String sql = "DELETE FROM recipes WHERE id = ? AND user_id = ?";
         jdbcTemplate.update(sql, recipeId, userId);
     }
 
-        // READ ALL (Untuk Beranda): Ambil resep terbaru beserta nama pembuat & kategorinya
+    // READ ALL (Untuk Beranda): Ambil resep terbaru beserta nama pembuat & kategorinya
     public List<Recipe> findLatestRecipes(int limit) {
         return findRecipes(null, null, limit);
     }
 
-    // READ dengan filter (Untuk Beranda): filter berdasarkan kategori dan/atau kata kunci judul/deskripsi.
-    // Kategori digabung (STRING_AGG) agar resep dengan banyak kategori tidak tampil sebagai kartu ganda.
+    // READ dengan filter (Untuk Beranda)
     public List<Recipe> findRecipes(Integer categoryId, String keyword, int limit) {
         return queryRecipes(categoryId, keyword, limit);
     }
@@ -187,7 +250,7 @@ public class JdbcRecipeRepository {
         return queryRecipes(categoryId, keyword, pageSize, offset);
     }
 
-    // COUNT: jumlah total resep yang cocok dengan filter (untuk menghitung jumlah halaman)
+    // COUNT: jumlah total resep yang cocok dengan filter
     public int countRecipes(Integer categoryId, String keyword) {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM recipes r");
         List<Object> params = new ArrayList<>();
@@ -198,7 +261,6 @@ public class JdbcRecipeRepository {
         return total == null ? 0 : total;
     }
 
-    // Menambahkan kondisi filter kategori & kata kunci ke query (dipakai list maupun count)
     private void appendRecipeFilters(StringBuilder sql, Integer categoryId, String keyword, List<Object> params) {
         List<String> conditions = new ArrayList<>();
 
@@ -269,7 +331,8 @@ public class JdbcRecipeRepository {
             return recipe;
         }, params.toArray());
     }
-    // READ PUBLIC ONE (Untuk Halaman Detail Resep): Ambil 1 resep beserta nama pembuat & kategorinya
+
+    // READ PUBLIC ONE (Untuk Halaman Detail Resep)
     public Optional<Recipe> findPublicById(Integer recipeId) {
         String sql = """
                 SELECT r.id, r.user_id, r.title, r.description, r.instructions, r.photo_path, r.created_at,

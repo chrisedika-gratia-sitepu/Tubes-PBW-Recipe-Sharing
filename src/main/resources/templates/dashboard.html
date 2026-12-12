@@ -41,7 +41,7 @@
             <div class="profile-stats">
                 <div class="stat-card">
                     <span class="stat-number" th:text="${#lists.size(recipes)}">0</span>
-                    <span class="stat-label">Resep Dibagikan</span>
+                    <span class="stat-label">Resep Ditampilkan</span>
                 </div>
             </div>
         </section>
@@ -64,7 +64,8 @@
                 <form th:action="${editRecipe != null} ? @{/dashboard/recipes/update/{id}(id=${editRecipe.id})} : @{/dashboard/recipes}"
                       method="post"
                       enctype="multipart/form-data"
-                      class="recipe-form">
+                      class="recipe-form"
+                      onsubmit="return validateCategorySelection();">
 
                     <div class="form-group">
                         <label for="title">Judul Resep <span class="required">*</span></label>
@@ -73,16 +74,21 @@
                                th:value="${editRecipe != null} ? ${editRecipe.title} : ''">
                     </div>
 
+                    <!-- Multi-Kategori (Checkbox): Pengguna dapat memilih satu atau lebih kategori -->
                     <div class="form-group">
-                        <label for="categoryId">Kategori Masakan <span class="required">*</span></label>
-                        <select id="categoryId" name="categoryId" required>
-                            <option value="">-- Pilih Kategori --</option>
-                            <option th:each="cat : ${categories}"
-                                    th:value="${cat.id}"
-                                    th:text="${cat.name}"
-                                    th:selected="${editRecipe != null and editRecipe.categoryId == cat.id}">
-                            </option>
-                        </select>
+                        <label>Kategori Masakan <span class="required">*</span> <small>(pilih satu atau lebih)</small></label>
+                        <div class="category-checkbox-grid" id="categoryCheckboxGroup">
+                            <label class="category-checkbox-item" th:each="cat : ${categories}">
+                                <input type="checkbox"
+                                       name="categoryIds"
+                                       th:value="${cat.id}"
+                                       th:checked="${editRecipe != null and editRecipe.categoryIds != null and editRecipe.categoryIds.contains(cat.id)}">
+                                <span th:text="${cat.name}">Kategori</span>
+                            </label>
+                        </div>
+                        <small id="categoryClientError" class="error-text-client">
+                            Pilih minimal satu kategori masakan.
+                        </small>
                     </div>
 
                     <div class="form-group">
@@ -111,24 +117,44 @@
                 </form>
             </section>
 
-            <!-- KOLOM KANAN: Daftar Resep Milik Pengguna yang Login -->
+            <!-- KOLOM KANAN: Daftar Resep Milik Pengguna yang Login + Fitur Pencarian -->
             <section class="recipes-panel">
-                <div class="panel-header">
+                <div class="panel-header recipes-panel-header">
                     <h3>Resep Saya (<span th:text="${#lists.size(recipes)}">0</span>)</h3>
+
+                    <form th:action="@{/dashboard}" method="get" class="my-search-form">
+                        <input type="text"
+                               name="keyword"
+                               class="my-search-input"
+                               th:value="${keyword}"
+                               placeholder="Cari judul atau deskripsi...">
+                        <button type="submit" class="btn-search">Cari</button>
+                        <a th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+                           th:href="@{/dashboard}"
+                           class="btn-reset-search">Reset</a>
+                    </form>
                 </div>
 
-                <!-- Tampilan jika user belum punya resep sama sekali -->
+                <!-- Tampilan jika daftar kosong -->
                 <div th:if="${#lists.isEmpty(recipes)}" class="empty-state">
-                    <h4>Belum ada resep di dapurmu</h4>
-                    <p>Mulai bagikan resep pertamamu melalui formulir di sebelah kiri!</p>
+                    <th:block th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+                        <h4>Resep tidak ditemukan</h4>
+                        <p>Tidak ada resep milikmu yang cocok dengan kata kunci "<strong th:text="${keyword}"></strong>".</p>
+                    </th:block>
+                    <th:block th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+                        <h4>Belum ada resep di dapurmu</h4>
+                        <p>Mulai bagikan resep pertamamu melalui formulir di sebelah kiri!</p>
+                    </th:block>
                 </div>
 
                 <!-- Grid Kartu Resep -->
                 <div th:if="${!#lists.isEmpty(recipes)}" class="my-recipes-grid">
                     <article class="recipe-card" th:each="recipe : ${recipes}">
-                        <img th:src="${recipe.photoUrl}"
-                             th:alt="${recipe.title}"
-                             onerror="this.onerror=null; this.src='/images/contoh-makan.jpeg';">
+                        <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="recipe-link">
+                            <img th:src="${recipe.photoUrl}"
+                                 th:alt="${recipe.title}"
+                                 onerror="this.onerror=null; this.src='/images/contoh-makan.jpeg';">
+                        </a>
 
                         <div class="recipe-card-body">
                             <div class="card-meta">
@@ -143,7 +169,9 @@
                                 </span>
                             </div>
 
-                            <h4 class="recipe-title" th:text="${recipe.title}">Judul Resep</h4>
+                            <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="recipe-link">
+                                <h4 class="recipe-title" th:text="${recipe.title}">Judul Resep</h4>
+                            </a>
                             <p class="recipe-desc" th:text="${recipe.description}">Deskripsi singkat resep...</p>
 
                             <div class="card-actions">
@@ -162,6 +190,21 @@
 
         </div>
     </main>
+
+    <!-- Validasi sisi klien untuk checkbox multi-kategori -->
+    <script>
+        function validateCategorySelection() {
+            const checkboxes = document.querySelectorAll('input[name="categoryIds"]:checked');
+            const errorEl = document.getElementById('categoryClientError');
+            if (checkboxes.length === 0) {
+                if (errorEl) errorEl.style.display = 'block';
+                document.getElementById('categoryCheckboxGroup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+            if (errorEl) errorEl.style.display = 'none';
+            return true;
+        }
+    </script>
 
     <!-- Mode edit: gulir otomatis ke formulir dan fokuskan judul resep -->
     <script th:if="${editRecipe != null}">

@@ -1,6 +1,9 @@
 package tubes_recipe_sharing.Recipe;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,14 +20,16 @@ public class Recipe {
     private String photoPath;
     private LocalDateTime createdAt;
 
-    // Field tambahan hasil JOIN dengan tabel categories & recipe_categories
+    // field tambahan hasil JOIN dengan tabel categories & recipe_categories
     private Integer categoryId;
     private String categoryName;
-    //untuk ditambahkan ke homepage
+    private List<Integer> categoryIds = new ArrayList<>();
+
+    // untuk ditambahkan ke homepage
     private String authorName;
 
-    // URL gambar yang aman dipakai di template: dukung path dari DB
-    // seperti "uploads/recipes/x.jpg" maupun "/uploads/recipes/x.jpg".
+    // url gambar yang aman dipakai di template: dukung path dari DB
+    
     public String getPhotoUrl() {
         if (photoPath == null || photoPath.isBlank()) {
             return "/images/contoh-makan.jpeg";

@@ -238,6 +238,11 @@ body {
     color: var(--text);
 }
 
+.recipes-panel-header {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .btn-cancel-edit {
     font-size: 0.82rem;
     color: var(--danger);
@@ -300,6 +305,114 @@ body {
     color: var(--text-muted);
 }
 
+/* Multi-Kategori Checkbox */
+.category-checkbox-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--bg);
+    max-height: 165px;
+    overflow-y: auto;
+}
+
+.category-checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    user-select: none;
+}
+
+.category-checkbox-item:hover {
+    border-color: var(--accent);
+    background-color: #eff6ff;
+}
+
+.category-checkbox-item input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+}
+
+.error-text-client {
+    color: var(--danger);
+    font-size: 0.82rem;
+    display: none;
+    margin-top: 2px;
+}
+
+/* Search Bar di Resep Saya */
+.my-search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.my-search-input {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    color: var(--text);
+    background-color: var(--bg);
+    min-width: 200px;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.my-search-input:focus {
+    border-color: var(--accent);
+    background-color: var(--surface);
+}
+
+.btn-search {
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-search:hover {
+    background-color: var(--primary-dark);
+}
+
+.btn-reset-search {
+    padding: 7px 12px;
+    background-color: var(--bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-reset-search:hover {
+    background-color: var(--border);
+    color: var(--text);
+}
+
 .btn-submit {
     background-color: var(--accent);
     color: white;
@@ -359,6 +472,15 @@ body {
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
 }
 
+.recipe-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.recipe-link:hover .recipe-title {
+    color: var(--accent);
+}
+
 .recipe-card img {
     width: 100%;
     height: 165px;
@@ -376,6 +498,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 8px;
 }
 
@@ -391,6 +514,7 @@ body {
 .date-tag {
     font-size: 0.75rem;
     color: var(--text-muted);
+    white-space: nowrap;
 }
 
 .recipe-title {
@@ -398,6 +522,7 @@ body {
     font-weight: 700;
     color: var(--text);
     margin-bottom: 6px;
+    transition: color 0.2s;
 }
 
 .recipe-desc {
