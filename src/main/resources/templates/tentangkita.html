@@ -1,44 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tentang Kita </title>
-    <link rel="stylesheet" href="../static/css/tentangkita.css">
+    <title>Tentang Kami - Recipe Sharing</title>
+    <link rel="stylesheet" th:href="@{/css/tentangkita.css}">
 </head>
+
 <body>
     <!-- Navbar -->
     <header class="navbar">
         <div class="navbar-container">
-            <a href="#" class="logo-link">
+            <a th:href="@{/}" class="logo-link">
                 <h1 class="logo">Recipe <span>Sharing</span></h1>
             </a>
 
             <nav>
                 <ul class="navbar-list">
-                    <li><a href="#" class="active">Beranda</a></li>
-                    <li><a href="#">Resep</a></li>
-                    <li><a href="#">Tentang Kami</a></li>
+                    <li><a th:href="@{/}">Beranda</a></li>
+                    <li><a th:href="@{/recipes}">Resep</a></li>
+                    <li><a th:href="@{/tentang-kita}" class="active">Tentang Kami</a></li>
                 </ul>
             </nav>
 
             <div class="navbar-actions">
-                
-                <button type="button">Login</button>
+                <a th:if="${user == null}" th:href="@{/login}" class="btn-login">Login</a>
+                <a th:if="${user != null}" th:href="@{/dashboard}" class="btn-login">Dapur Saya</a>
             </div>
         </div>
     </header>
 
-       <section class="tentangkita">
-    <div class="text">
-        <span class="subjudul">TENTANG KAMI</span>
-        <h2>Berbagi Resep, Sebarkan Kebahagiaan dari Dapur Anda</h2>
-        
-        <p> <span class="namaweb">Recipe Sharing</span> adalah ruang berkumpulnya para pecinta kuliner, juru masak rumahan, hingga koki profesional untuk saling bertukar inspirasi masakan. Kami percaya bahwa setiap hidangan menyimpan cerita, dan resep terbaik adalah resep yang dibagikan agar bisa dinikmati di meja makan siapa saja.</p>
-        <p>Melalui platform ini, kamu dapat menemukan ribuan ide menu harian dari berbagai kategori, menyimpan resep favorit, hingga membagikan kreasi andalanmu sendiri. Mari mulai memasak dan sebarkan kehangatan lewat setiap sajian.</p>
-    </div>
+    <section class="tentangkita">
+        <div class="text">
+            <span class="subjudul">TENTANG KAMI</span>
+            <h2>Berbagi Resep, Sebarkan Kebahagiaan dari Dapur Anda</h2>
 
-    <img src="../static/images/chef-cook.jpg" alt="Gambar Chef Memasak" class="FotoChef">
-</section>
+            <p><span class="namaweb">Recipe Sharing</span> adalah ruang berkumpulnya para pecinta kuliner, juru
+                masak rumahan, hingga koki profesional untuk saling bertukar inspirasi masakan. Kami percaya bahwa
+                setiap hidangan menyimpan cerita, dan resep terbaik adalah resep yang dibagikan agar bisa dinikmati
+                di meja makan siapa saja.</p>
+            <p>Melalui platform ini, kamu dapat menemukan ribuan ide menu harian dari berbagai kategori, menyimpan
+                resep favorit, hingga membagikan kreasi andalanmu sendiri. Mari mulai memasak dan sebarkan kehangatan
+                lewat setiap sajian.</p>
+        </div>
+
+        <img th:src="@{/images/chef-cook.jpg}" alt="Gambar Chef Memasak" class="FotoChef">
+    </section>
+
+    <script th:src="@{/js/tentangkita.js}"></script>
 </body>
+
 </html>

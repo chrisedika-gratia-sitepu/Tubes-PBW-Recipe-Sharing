@@ -218,6 +218,11 @@ body {
     padding: 24px;
 }
 
+/* Saat mode edit, scrollIntoView tidak tertutup navbar sticky */
+.form-panel {
+    scroll-margin-top: 90px;
+}
+
 .panel-header {
     display: flex;
     justify-content: space-between;

@@ -143,14 +143,18 @@ public class JdbcRecipeRepository {
                 recipe.getUserId()
         );
 
-        // Jika resep berhasil diupdate, perbarui juga relasi kategorinya
-        if (updatedRows > 0 && recipe.getCategoryId() != null) {
+        // Jika resep berhasil diupdate, sinkronkan relasi kategorinya.
+        // Relasi lama selalu dilepas; kategori baru dimasukkan jika ada.
+        if (updatedRows > 0) {
             jdbcTemplate.update("DELETE FROM recipe_categories WHERE recipe_id = ?", recipe.getId());
-            jdbcTemplate.update(
-                    "INSERT INTO recipe_categories (recipe_id, category_id) VALUES (?, ?)",
-                    recipe.getId(),
-                    recipe.getCategoryId()
-            );
+
+            if (recipe.getCategoryId() != null) {
+                jdbcTemplate.update(
+                        "INSERT INTO recipe_categories (recipe_id, category_id) VALUES (?, ?)",
+                        recipe.getId(),
+                        recipe.getCategoryId()
+                );
+            }
         }
     }
 

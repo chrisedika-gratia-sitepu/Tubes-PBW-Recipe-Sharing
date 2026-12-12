@@ -6,6 +6,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import tubes_recipe_sharing.Recipe.JdbcRecipeRepository;
 import tubes_recipe_sharing.Recipe.Recipe;
@@ -30,10 +31,12 @@ public class LihatSemuaController {
             @RequestParam(value = "kategori", required = false) Integer kategori,
             @RequestParam(value = "cari-resep", required = false) String cariResep,
             @RequestParam(value = "page", defaultValue = "1") int page,
-            HttpSession session,
+            HttpServletRequest request,
             Model model) {
 
-        User user = (User) session.getAttribute("user");
+        // getSession(false): jangan buat session baru hanya untuk membaca user.
+        HttpSession session = request.getSession(false);
+        User user = session == null ? null : (User) session.getAttribute("user");
 
         // Hitung total resep yang cocok dengan filter untuk menentukan jumlah halaman
         int totalResep = recipeRepository.countRecipes(kategori, cariResep);
