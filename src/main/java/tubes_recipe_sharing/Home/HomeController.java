@@ -23,14 +23,6 @@ public class HomeController {
         return session == null ? null : (User) session.getAttribute("user");
     }
 
-    /*
-     * Kode lama:
-     * 
-     * @GetMapping("/")
-     * public String home() {
-     * return "homepage";
-     * }
-     */
 
     @GetMapping("/")
     public String home(
