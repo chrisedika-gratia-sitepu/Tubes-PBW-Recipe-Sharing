@@ -40,9 +40,10 @@ public class LihatSemuaController {
 
         // Hitung total resep yang cocok dengan filter untuk menentukan jumlah halaman
         int totalResep = recipeRepository.countRecipes(kategori, cariResep);
+        //Memilih Method max dan ceil itu untuk membulatkan ke atas
         int totalPages = Math.max(1, (int) Math.ceil(totalResep / (double) PAGE_SIZE));
 
-        // Pastikan nomor halaman selalu valid (tidak kurang dari 1 / melebihi halaman terakhir)
+        // Memastikan nomor halaman selalu valid (tidak kurang dari 1 / melebihi halaman terakhir)
         int currentPage = Math.max(1, Math.min(page, totalPages));
 
         // Ambil hanya resep pada halaman yang sedang dibuka
