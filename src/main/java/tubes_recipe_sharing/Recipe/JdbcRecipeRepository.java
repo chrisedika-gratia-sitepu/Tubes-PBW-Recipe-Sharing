@@ -268,7 +268,7 @@ public class JdbcRecipeRepository {
             conditions.add("EXISTS (SELECT 1 FROM recipe_categories rc_filter WHERE rc_filter.recipe_id = r.id AND rc_filter.category_id = ?)");
             params.add(categoryId);
         }
-
+        // Jika kewyord tidak null dan memastikan isinya bukan kosong atau hanya spasi
         if (keyword != null && !keyword.isBlank()) {
             conditions.add("(LOWER(r.title) LIKE ? OR LOWER(r.description) LIKE ?)");
             String like = "%" + keyword.trim().toLowerCase() + "%";

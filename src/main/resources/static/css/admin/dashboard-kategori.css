@@ -92,6 +92,27 @@ h2 {
     margin-bottom: 1.5rem;
 }
 
+/* Pesan hasil aksi dari controller (flash attributes) */
+.alert {
+    padding: 0.875rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+}
+
+.alert-success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.alert-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
 .kategori-terpopuler {
     background-color: var(--surface);
     border: 1px solid var(--border);
@@ -104,6 +125,11 @@ h2 {
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
+}
+
+.kategori-empty {
+    color: var(--text-muted);
+    font-size: 0.9rem;
 }
 
 .kategori-bar-item {
@@ -203,6 +229,12 @@ h2 {
     border-bottom: 1px solid var(--border);
 }
 
+.search-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .search-group input {
     padding: 0.625rem 1rem;
     border: 1px solid var(--border);
@@ -214,6 +246,22 @@ h2 {
 .search-group input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.btn-search {
+    padding: 0.625rem 1rem;
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-search:hover {
+    background-color: var(--primary-dark);
 }
 
 .sort select {
@@ -261,6 +309,13 @@ tr:hover td {
     font-size: 0.75rem;
 }
 
+/* Baris kosong saat tidak ada kategori */
+.table-empty {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 1.5rem 1.25rem;
+}
+
 .pagination {
     margin-top: 1.5rem;
     display: flex;
@@ -275,6 +330,8 @@ tr:hover td {
     border-radius: 0.375rem;
     cursor: pointer;
     font-size: 0.875rem;
+    color: var(--text);
+    text-decoration: none;
     transition: all 0.2s;
 }
 
@@ -290,9 +347,11 @@ tr:hover td {
     border-color: var(--accent);
 }
 
-.pagination-btn:disabled {
+.pagination-btn:disabled,
+.pagination-btn.disabled {
     cursor: not-allowed;
     opacity: 0.5;
+    pointer-events: none;
 }
 
 .nav-arrow {
@@ -326,6 +385,11 @@ tr:hover td {
 .delete-user-btn svg {
     width: 16px;
     height: 16px;
+}
+
+/* Form POST untuk hapus kategori (diproses controller Java) */
+.delete-category-form {
+    display: inline;
 }
 
 /* "text-peringatan" style="margin-top: 1.5rem;" */

@@ -3,11 +3,18 @@ package tubes_recipe_sharing.Admin;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class AdminCategoryRepository {
+
+    private static final RowMapper<CategorySummary> CATEGORY_MAPPER = (rs, rowNum) -> new CategorySummary(
+            rs.getInt("id"),
+            rs.getString("name"),
+            rs.getInt("recipe_count")
+    );
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -15,23 +22,39 @@ public class AdminCategoryRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Semua kategori + jumlah resep yang memakai kategori tersebut (untuk "Kategori Terpopuler" & tabel)
-    public List<CategorySummary> findAllWithRecipeCount() {
+    // Cari kategori berdasarkan nama, urut A-Z.
+    // keyword null/"" berarti tampilkan semua (pencarian case-insensitive).
+    public List<CategorySummary> search(String keyword) {
+        String term = keyword == null ? "" : keyword.trim().toLowerCase();
+        String pattern = "%" + term + "%";
+
+        String sql = """
+                SELECT c.id, c.name, COUNT(rc.recipe_id) AS recipe_count
+                FROM categories c
+                LEFT JOIN recipe_categories rc ON rc.category_id = c.id
+                WHERE LOWER(c.name) LIKE ?
+                GROUP BY c.id
+                ORDER BY LOWER(c.name) ASC
+                """;
+
+        return jdbcTemplate.query(sql, CATEGORY_MAPPER, pattern);
+    }
+
+    // Kategori dengan jumlah resep terbanyak untuk bagian "Kategori Terpopuler".
+    public List<CategorySummary> findTopWithRecipeCount(int limit) {
         String sql = """
                 SELECT c.id, c.name, COUNT(rc.recipe_id) AS recipe_count
                 FROM categories c
                 LEFT JOIN recipe_categories rc ON rc.category_id = c.id
                 GROUP BY c.id
-                ORDER BY c.name ASC
+                ORDER BY recipe_count DESC, LOWER(c.name) ASC
+                LIMIT ?
                 """;
 
-        return jdbcTemplate.query(sql, (rs, rowNum) -> new CategorySummary(
-                rs.getInt("id"),
-                rs.getString("name"),
-                rs.getInt("recipe_count")
-        ));
+        return jdbcTemplate.query(sql, CATEGORY_MAPPER, limit);
     }
 
+    // Cek apakah nama kategori sudah dipakai (tidak membedakan huruf besar/kecil).
     public boolean existsByName(String name) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM categories WHERE LOWER(name) = LOWER(?)",
@@ -41,7 +64,7 @@ public class AdminCategoryRepository {
         return count != null && count > 0;
     }
 
-    // Menyimpan kategori baru ke tabel categories
+    // Simpan kategori baru ke tabel categories.
     public void save(String name) {
         jdbcTemplate.update("INSERT INTO categories (name) VALUES (?)", name);
     }

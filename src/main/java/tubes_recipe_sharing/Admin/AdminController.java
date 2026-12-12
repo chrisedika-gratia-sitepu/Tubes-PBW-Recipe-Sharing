@@ -1,26 +1,34 @@
 package tubes_recipe_sharing.Admin;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import tubes_recipe_sharing.User.User;
 
+/**
+ * Controller untuk seluruh halaman admin.
+ *
+ * Aturan umum:
+ * - Semua aksi (cari, tambah, hapus) diproses di server, bukan di JavaScript.
+ * - Aksi POST selalu diakhiri redirect (PRG) agar refresh tidak mengirim ulang form.
+ * - Hanya user dengan role "admin" yang boleh mengakses halaman di sini.
+ */
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
+
+    // Jumlah kategori yang ditampilkan pada bagian "Kategori Terpopuler".
+    private static final int TOP_CATEGORIES = 6;
 
     private final AdminUserRepository adminUserRepository;
     private final AdminCategoryRepository adminCategoryRepository;
@@ -32,176 +40,229 @@ public class AdminController {
         this.adminCategoryRepository = adminCategoryRepository;
     }
 
-    // User yang sedang login jika benar-benar admin, selain itu null.
-    private User currentAdmin(HttpSession session) {
-        User user = (User) session.getAttribute("user");
-        if (user != null && "admin".equalsIgnoreCase(user.getRole())) {
-            return user;
-        }
-        return null;
+    // =====================================================================
+    // HELPER: SESI & REDIRECT
+    // =====================================================================
+
+    // Ambil user yang sedang login dari session (bisa null).
+    private User currentUser(HttpSession session) {
+        return (User) session.getAttribute("user");
     }
 
-    // Hanya role admin yang boleh membuka halaman admin.
-    // Mengembalikan null jika boleh lanjut, atau URL redirect jika tidak.
+    // Cek apakah user memiliki role admin.
+    private boolean isAdmin(User user) {
+        return user != null && "admin".equalsIgnoreCase(user.getRole());
+    }
+
+    // Mengembalikan URL redirect jika user tidak berhak, atau null jika boleh lanjut.
     private String guard(HttpSession session) {
-        User user = (User) session.getAttribute("user");
+        User user = currentUser(session);
         if (user == null) {
             return "redirect:/login";
         }
-        if (!"admin".equalsIgnoreCase(user.getRole())) {
+        if (!isAdmin(user)) {
             return "redirect:/dashboard";
         }
         return null;
     }
 
+    // Redirect ke halaman admin sambil membawa keyword pencarian (jika ada).
+    // Dipakai oleh form pencarian pengguna & kategori.
+    private String redirectDenganKeyword(
+            String halaman,
+            String keyword,
+            RedirectAttributes redirectAttributes) {
+
+        String trimmedKeyword = keyword.trim();
+        if (!trimmedKeyword.isEmpty()) {
+            redirectAttributes.addAttribute("keyword", trimmedKeyword);
+        }
+
+        return "redirect:" + halaman;
+    }
+
     // =====================================================================
-    // HALAMAN
+    // HALAMAN & PENCARIAN
     // =====================================================================
 
-    // Halaman manajemen pengguna (templates/admin/dashboard-pengguna.html)
+    // Halaman manajemen pengguna (templates/admin/dashboard-pengguna.html).
     @GetMapping("/dashboard-pengguna")
-    public String dashboardPengguna(HttpSession session) {
+    public String dashboardPengguna(
+            @RequestParam(name = "keyword", required = false, defaultValue = "") String keyword,
+            HttpSession session,
+            Model model) {
+
         String redirect = guard(session);
         if (redirect != null) {
             return redirect;
         }
+
+        List<UserSummary> users = adminUserRepository.search(keyword);
+
+        model.addAttribute("users", users);
+        model.addAttribute("keyword", keyword);
+
         return "admin/dashboard-pengguna";
     }
 
-    // Halaman manajemen kategori (templates/admin/dashboard-kategori.html)
-    @GetMapping("/dashboard-kategori")
-    public String dashboardKategori(HttpSession session) {
+    // Form pencarian pengguna.
+    @PostMapping("/dashboard-pengguna")
+    public String cariPengguna(
+            @RequestParam(name = "keyword", required = false, defaultValue = "") String keyword,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
         String redirect = guard(session);
         if (redirect != null) {
             return redirect;
         }
+
+        return redirectDenganKeyword("/admin/dashboard-pengguna", keyword, redirectAttributes);
+    }
+
+    // Halaman manajemen kategori (templates/admin/dashboard-kategori.html).
+    @GetMapping("/dashboard-kategori")
+    public String dashboardKategori(
+            @RequestParam(name = "keyword", required = false, defaultValue = "") String keyword,
+            HttpSession session,
+            Model model) {
+
+        String redirect = guard(session);
+        if (redirect != null) {
+            return redirect;
+        }
+
+        List<CategorySummary> categories = adminCategoryRepository.search(keyword);
+        List<CategorySummary> topCategories =
+                adminCategoryRepository.findTopWithRecipeCount(TOP_CATEGORIES);
+
+        // Nilai tertinggi dipakai untuk menghitung lebar bar "Kategori Terpopuler".
+        int maxRecipeCount = topCategories.stream()
+                .mapToInt(CategorySummary::recipeCount)
+                .max()
+                .orElse(0);
+
+        model.addAttribute("categories", categories);
+        model.addAttribute("topCategories", topCategories);
+        model.addAttribute("maxRecipeCount", maxRecipeCount);
+        model.addAttribute("keyword", keyword);
+
         return "admin/dashboard-kategori";
     }
 
-    // =====================================================================
-    // API PENGGUNA
-    // =====================================================================
+    // Form pencarian kategori 
+    @PostMapping("/dashboard-kategori")
+    public String cariKategori(
+            @RequestParam(name = "keyword", required = false, defaultValue = "") String keyword,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
 
-    // API: daftar pengguna dari database beserta jumlah resepnya (dipakai tabel admin)
-    @GetMapping("/api/pengguna")
-    @ResponseBody
-    public ResponseEntity<List<UserSummary>> daftarPengguna(HttpSession session) {
-        if (currentAdmin(session) == null) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        String redirect = guard(session);
+        if (redirect != null) {
+            return redirect;
         }
-        return ResponseEntity.ok(adminUserRepository.findAllWithRecipeCount());
+
+        return redirectDenganKeyword("/admin/dashboard-kategori", keyword, redirectAttributes);
     }
 
-    // API: hapus pengguna. Resep miliknya ikut terhapus lewat ON DELETE CASCADE.
-    @DeleteMapping("/api/pengguna/{id}")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> hapusPengguna(
+    // =====================================================================
+    // AKSI PENGGUNA
+    // =====================================================================
+
+    // Hapus pengguna lewat form POST.
+    @PostMapping("/dashboard-pengguna/hapus/{id}")
+    public String hapusPengguna(
             @PathVariable Integer id,
             HttpSession session) {
 
-        User admin = currentAdmin(session);
-        if (admin == null) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("message", "Akses ditolak. Hanya admin yang boleh menghapus pengguna."));
+        String redirect = guard(session);
+        if (redirect != null) {
+            return redirect;
         }
 
-        // Jangan sampai admin menghapus akunnya sendiri
-        if (admin.getId() != null && admin.getId().equals(id)) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Akun yang sedang login tidak bisa dihapus."));
+        // Admin tidak boleh menghapus akunnya sendiri.
+        User admin = currentUser(session);
+        if (admin != null && admin.getId() != null && admin.getId().equals(id)) {
+            return "redirect:/admin/dashboard-pengguna";
         }
 
-        int deleted = adminUserRepository.deleteById(id);
-        if (deleted == 0) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", "Pengguna tidak ditemukan."));
-        }
+        adminUserRepository.deleteById(id);
 
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Pengguna beserta resepnya berhasil dihapus."
-        ));
+        return "redirect:/admin/dashboard-pengguna";
     }
 
     // =====================================================================
-    // API KATEGORI
+    // AKSI KATEGORI
     // =====================================================================
 
-    // API: daftar kategori dari database + jumlah resep yang memakainya
-    @GetMapping("/api/kategori")
-    @ResponseBody
-    public ResponseEntity<List<CategorySummary>> daftarKategori(HttpSession session) {
-        if (currentAdmin(session) == null) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        return ResponseEntity.ok(adminCategoryRepository.findAllWithRecipeCount());
-    }
+    // Tambah kategori lewat form POST.
+    // Validasi nama (kosong, terlalu panjang, duplikat) dilakukan di sini.
+    @PostMapping("/dashboard-kategori/tambah")
+    public String tambahKategori(
+            @RequestParam(name = "name", required = false, defaultValue = "") String name,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
 
-    // API: tambah kategori baru dari form admin
-    @PostMapping("/api/kategori")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> tambahKategori(
-            @RequestBody(required = false) Map<String, String> body,
-            HttpSession session) {
-
-        if (currentAdmin(session) == null) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("message", "Akses ditolak. Hanya admin yang boleh menambah kategori."));
+        String redirect = guard(session);
+        if (redirect != null) {
+            return redirect;
         }
 
-        String name = body == null ? null : body.get("name");
-        name = name == null ? "" : name.trim();
+        String trimmedName = name.trim();
 
-        if (name.isEmpty()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Nama kategori tidak boleh kosong."));
+        if (trimmedName.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Nama kategori tidak boleh kosong.");
+            return "redirect:/admin/dashboard-kategori";
         }
 
-        if (name.length() > 100) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Nama kategori maksimal 100 karakter."));
+        if (trimmedName.length() > 100) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Nama kategori maksimal 100 karakter.");
+            redirectAttributes.addFlashAttribute("name", trimmedName);
+            return "redirect:/admin/dashboard-kategori";
         }
 
-        if (adminCategoryRepository.existsByName(name)) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "Kategori \"" + name + "\" sudah ada."));
+        if (adminCategoryRepository.existsByName(trimmedName)) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Kategori \"" + trimmedName + "\" sudah ada.");
+            redirectAttributes.addFlashAttribute("name", trimmedName);
+            return "redirect:/admin/dashboard-kategori";
         }
 
         try {
-            adminCategoryRepository.save(name);
+            adminCategoryRepository.save(trimmedName);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Kategori \"" + trimmedName + "\" berhasil ditambahkan.");
         } catch (DuplicateKeyException e) {
-            // Pengaman jika ada dua request bersamaan dengan nama yang sama
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "Kategori \"" + name + "\" sudah ada."));
+            // Pengaman jika ada dua request bersamaan dengan nama yang sama.
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Kategori \"" + trimmedName + "\" sudah ada.");
+            redirectAttributes.addFlashAttribute("name", trimmedName);
         }
 
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Kategori \"" + name + "\" berhasil ditambahkan."
-        ));
+        return "redirect:/admin/dashboard-kategori";
     }
 
-    // API: hapus kategori. Resep tidak terhapus, hanya relasi kategorinya.
-    @DeleteMapping("/api/kategori/{id}")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> hapusKategori(
+    // Hapus kategori lewat form POST.
+    // Resep tidak ikut terhapus, hanya relasi kategori pada resep yang dilepas.
+    @PostMapping("/dashboard-kategori/hapus/{id}")
+    public String hapusKategori(
             @PathVariable Integer id,
-            HttpSession session) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
 
-        if (currentAdmin(session) == null) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("message", "Akses ditolak. Hanya admin yang boleh menghapus kategori."));
+        String redirect = guard(session);
+        if (redirect != null) {
+            return redirect;
         }
 
         int deleted = adminCategoryRepository.deleteById(id);
         if (deleted == 0) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", "Kategori tidak ditemukan."));
+            redirectAttributes.addFlashAttribute("errorMessage", "Kategori tidak ditemukan.");
+        } else {
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Kategori berhasil dihapus. Resep tidak ikut terhapus.");
         }
 
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "message", "Kategori berhasil dihapus. Resep tidak ikut terhapus."
-        ));
+        return "redirect:/admin/dashboard-kategori";
     }
 }

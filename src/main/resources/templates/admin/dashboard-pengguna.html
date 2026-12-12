@@ -24,17 +24,21 @@
                 </p>
 
                 <div class="table">
-                    <div class="search-sort">
+                    <form class="search-sort" id="user-search-form" method="post"
+                          th:action="@{/admin/dashboard-pengguna}">
                         <div class="search-group">
-                            <input type="search" name="user-name" id="cari-user-nama" placeholder="Cari username atau nama lengkap">
+                            <input type="search" name="keyword" id="cari-user-nama"
+                                   th:value="${keyword}"
+                                   placeholder="Cari username atau nama lengkap">
+                            <button type="submit" class="btn-search">Cari</button>
                         </div>
                         <div class="sort">
-                            <select name="sort-nama" id="sort-nama">
+                            <select id="sort-nama">
                                 <option value="menaik">Menaik(A-Z)</option>
                                 <option value="menurun">Menurun(Z-A)</option>
                             </select>
                         </div>
-                    </div>
+                    </form>
                     <div class="table-pengguna">
                         <table>
                             <thead>
@@ -46,14 +50,28 @@
                                 </tr>
                             </thead>
                             <tbody id="user-table-body">
-                                <!-- Data akan di-render oleh JS -->
+                                <tr th:if="${#lists.isEmpty(users)}">
+                                    <td colspan="4" class="table-empty"
+                                        th:text="${keyword != null and !#strings.isEmpty(keyword)} ? 'Tidak ada pengguna yang cocok.' : 'Belum ada pengguna terdaftar.'">
+                                        Tidak ada pengguna yang cocok.
+                                    </td>
+                                </tr>
+                                <tr th:each="user : ${users}" th:data-sort-value="${user.fullName}">
+                                    <td th:text="${user.username}">username</td>
+                                    <td th:text="${user.fullName}">Nama Lengkap</td>
+                                    <td><span class="resep-count" th:text="${user.recipeCount}">0</span></td>
+                                    <td>
+                                        <form class="delete-user-form" method="post"
+                                              th:action="@{/admin/dashboard-pengguna/hapus/{id}(id=${user.id})}">
+                                            <button type="submit" class="delete-user-btn">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
-                <div class="pagination" id="pagination-container">
-                    <!-- Paginasi akan di-render oleh JS -->
-                </div>
+                <div class="pagination" id="pagination-container"></div>
             </div>
         </div>
 

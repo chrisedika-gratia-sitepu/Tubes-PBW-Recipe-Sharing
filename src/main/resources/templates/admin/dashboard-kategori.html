@@ -20,33 +20,53 @@
                 <h1>Manajemen Kategori</h1>
                 <p class="text-1">Atur Kategori resep dan lihat yang paling sering dipakai</p>
 
+                <!-- Pesan hasil aksi dari controller-->
+                <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+                <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
                 <div class="kategori-terpopuler">
                     <h2 class="title-kategori">Kategori Terpopuler</h2>
-                    <div id="kategori-list" class="kategori-list">
-                        <!-- Daftar kategori akan di render oleh JS -->
+                    <div class="kategori-list">
+                        <p th:if="${#lists.isEmpty(topCategories)}" class="kategori-empty">
+                            Belum ada kategori.
+                        </p>
+                        <div class="kategori-bar-item" th:each="cat : ${topCategories}">
+                            <div class="kategori-bar-name" th:text="${cat.name}">Kategori</div>
+                            <div class="kategori-bar-track">
+                                <div class="kategori-bar-fill"
+                                     th:style="'width: ' + ${maxRecipeCount > 0 ? (cat.recipeCount * 100 / maxRecipeCount) : 0} + '%'"></div>
+                            </div>
+                            <div class="kategori-bar-count" th:text="${cat.recipeCount}">0</div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="tambah-kategori">
-                    <form id="kategori-form">
+                    <form id="kategori-form" method="post"
+                          th:action="@{/admin/dashboard-kategori/tambah}">
                         <label for="nama-kategori">Nama kategori</label>
-                        <input type="text" name="nama-kategori" id="nama-kategori" placeholder="Contoh: Manis">
+                        <input type="text" name="name" id="nama-kategori" maxlength="100" required
+                               th:value="${name}" placeholder="Contoh: Manis">
                     </form>
-                    <button type="button" id="btn-tambah-kategori">Tambah</button>
+                    <button type="submit" form="kategori-form">Tambah</button>
                 </div>
 
                 <div class="table">
-                    <div class="search-sort">
+                    <form class="search-sort" method="post"
+                          th:action="@{/admin/dashboard-kategori}">
                         <div class="search-group">
-                            <input type="search" name="cari-kategori" id="cari-kategori" placeholder="Cari kategori">
+                            <input type="search" name="keyword" id="cari-kategori"
+                                   th:value="${keyword}"
+                                   placeholder="Cari kategori">
+                            <button type="submit" class="btn-search">Cari</button>
                         </div>
                         <div class="sort">
-                            <select name="sort-nama" id="sort-nama">
+                            <select id="sort-nama">
                                 <option value="menaik">Menaik(A-Z)</option>
                                 <option value="menurun">Menurun(Z-A)</option>
                             </select>
                         </div>
-                    </div>
+                    </form>
                     <div class="table-pengguna">
                         <table>
                             <thead>
@@ -57,7 +77,22 @@
                                 </tr>
                             </thead>
                             <tbody id="kategori-table-body">
-                                <!-- Data akan di-render oleh JS -->
+                                <tr th:if="${#lists.isEmpty(categories)}">
+                                    <td colspan="3" class="table-empty"
+                                        th:text="${keyword != null and !#strings.isEmpty(keyword)} ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.'">
+                                        Tidak ada kategori yang cocok.
+                                    </td>
+                                </tr>
+                                <tr th:each="cat : ${categories}" th:data-sort-value="${cat.name}">
+                                    <td th:text="${cat.name}">Kategori</td>
+                                    <td><span class="resep-count" th:text="${cat.recipeCount}">0</span></td>
+                                    <td>
+                                        <form class="delete-category-form" method="post"
+                                              th:action="@{/admin/dashboard-kategori/hapus/{id}(id=${cat.id})}">
+                                            <button type="submit" class="delete-user-btn">Hapus</button>
+                                        </form>
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -65,9 +100,7 @@
                 <p class="text-peringatan">
                     Menghapus kategori tidak menghapus resep, hanya melepas kategori dari resep tersebut.
                 </p>
-                <div class="pagination" id="pagination-container">
-                    <!-- Paginasi akan di-render oleh JS -->
-                </div>
+                <div class="pagination" id="pagination-container"></div>
             </div>
         </div>
 

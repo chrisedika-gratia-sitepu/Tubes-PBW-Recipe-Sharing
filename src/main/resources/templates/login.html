@@ -18,12 +18,12 @@
         </div>
 
         <!-- pesan sukses jika baru selesai register (opsional jika dikirim dari UserController) -->
-        <div th:if="${status == 'registered'}" style="background-color: #d1e7dd; color: #0f5132; padding: 10px; border-radius: 5px; font-size: 13px; margin-bottom: 16px;">
+        <div th:if="${status == 'registered'}" class="success-message">
             Registrasi berhasil! Silakan login.
         </div>
 
         <!-- wadah pesan error untuk validasi sisi klien (Vanilla JS) -->
-        <div id="clientError" class="error-message" style="display: none;"></div>
+        <div id="clientError" class="error-message client-error"></div>
 
         <!-- form mengarah ke @PostMapping("/login") di LoginController -->
         <form id="loginForm" th:action="@{/login}" method="post" novalidate>

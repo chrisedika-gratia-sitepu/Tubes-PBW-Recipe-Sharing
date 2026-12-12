@@ -44,6 +44,21 @@ body {
     margin-bottom: 16px;
 }
 
+/* Kotak pesan sukses setelah registrasi */
+.success-message {
+    background-color: #d1e7dd;
+    color: #0f5132;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+/* Pesan error validasi sisi klien, tampil hanya saat ada error */
+.client-error {
+    display: none;
+}
+
 .form-group {
     margin-bottom: 16px;
     text-align: left;

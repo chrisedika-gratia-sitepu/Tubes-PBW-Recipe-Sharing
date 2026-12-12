@@ -44,7 +44,9 @@ public class LoginController {
     public String login(
             @RequestParam String username,
             @RequestParam String password,
+            //Menyimpan informasi pengguna selama sesi login berlangsung
             HttpSession session,
+            // Mencek status gagal login atau tidak
             RedirectAttributes redirectAttributes) {
 
         // rapikan input username (spasi di awal/akhir tidak dihitung)
