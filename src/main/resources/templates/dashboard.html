@@ -8,7 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
 
-<body>
+<body th:data-edit-mode="${editRecipe != null}">
     <!-- Navbar: Disesuaikan persis dengan gaya homepage.html -->
     <header class="navbar">
         <div class="navbar-container">
@@ -64,8 +64,7 @@
                 <form th:action="${editRecipe != null} ? @{/dashboard/recipes/update/{id}(id=${editRecipe.id})} : @{/dashboard/recipes}"
                       method="post"
                       enctype="multipart/form-data"
-                      class="recipe-form"
-                      onsubmit="return validateCategorySelection();">
+                      class="recipe-form">
 
                     <div class="form-group">
                         <label for="title">Judul Resep <span class="required">*</span></label>
@@ -153,7 +152,7 @@
                         <a th:href="@{/recipes/{id}(id=${recipe.id})}" class="recipe-link">
                             <img th:src="${recipe.photoUrl}"
                                  th:alt="${recipe.title}"
-                                 onerror="this.onerror=null; this.src='/images/contoh-makan.jpeg';">
+                                 th:data-fallback="@{/images/contoh-makan.jpeg}">
                         </a>
 
                         <div class="recipe-card-body">
@@ -179,7 +178,7 @@
 
                                 <form th:action="@{/dashboard/recipes/delete/{id}(id=${recipe.id})}"
                                       method="post"
-                                      onsubmit="return confirm('Yakin ingin menghapus resep ini?');">
+                                      class="delete-form">
                                     <button type="submit" class="btn-delete">Hapus</button>
                                 </form>
                             </div>
@@ -190,36 +189,6 @@
 
         </div>
     </main>
-
-    <!-- Validasi sisi klien untuk checkbox multi-kategori -->
-    <script>
-        function validateCategorySelection() {
-            const checkboxes = document.querySelectorAll('input[name="categoryIds"]:checked');
-            const errorEl = document.getElementById('categoryClientError');
-            if (checkboxes.length === 0) {
-                if (errorEl) errorEl.style.display = 'block';
-                document.getElementById('categoryCheckboxGroup').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return false;
-            }
-            if (errorEl) errorEl.style.display = 'none';
-            return true;
-        }
-    </script>
-
-    <!-- Mode edit: gulir otomatis ke formulir dan fokuskan judul resep -->
-    <script th:if="${editRecipe != null}">
-        document.addEventListener('DOMContentLoaded', function () {
-            const formPanel = document.querySelector('.form-panel');
-            if (formPanel) {
-                formPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-            const titleInput = document.getElementById('title');
-            if (titleInput) {
-                titleInput.focus({ preventScroll: true });
-                titleInput.select();
-            }
-        });
-    </script>
 
     <!-- Footer: Serasi dengan homepage.html -->
     <footer class="footer">
@@ -232,6 +201,8 @@
         <hr>
         <p class="simbol">&copy; Recipe Sharing</p>
     </footer>
+
+    <script th:src="@{/js/dashboard.js}"></script>
 </body>
 
 </html>
