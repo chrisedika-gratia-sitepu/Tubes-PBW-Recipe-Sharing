@@ -61,10 +61,11 @@
                             <button type="submit" class="btn-search">Cari</button>
                         </div>
                         <div class="sort">
-                            <select id="sort-nama">
-                                <option value="menaik">Menaik(A-Z)</option>
-                                <option value="menurun">Menurun(Z-A)</option>
+                            <select id="sort-nama" name="sort">
+                                <option value="menaik" th:selected="${sort == 'menaik'}">Menaik(A-Z)</option>
+                                <option value="menurun" th:selected="${sort == 'menurun'}">Menurun(Z-A)</option>
                             </select>
+                            <button type="submit" class="btn-search">Urutkan</button>
                         </div>
                     </form>
                     <div class="table-pengguna">
@@ -76,14 +77,14 @@
                                     <th></th>
                                 </tr>
                             </thead>
-                            <tbody id="kategori-table-body">
+                            <tbody>
                                 <tr th:if="${#lists.isEmpty(categories)}">
                                     <td colspan="3" class="table-empty"
                                         th:text="${keyword != null and !#strings.isEmpty(keyword)} ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.'">
                                         Tidak ada kategori yang cocok.
                                     </td>
                                 </tr>
-                                <tr th:each="cat : ${categories}" th:data-sort-value="${cat.name}">
+                                <tr th:each="cat : ${categories}">
                                     <td th:text="${cat.name}">Kategori</td>
                                     <td><span class="resep-count" th:text="${cat.recipeCount}">0</span></td>
                                     <td>
@@ -100,10 +101,32 @@
                 <p class="text-peringatan">
                     Menghapus kategori tidak menghapus resep, hanya melepas kategori dari resep tersebut.
                 </p>
-                <div class="pagination" id="pagination-container"></div>
+
+                <!-- Paginasi: pencarian & urutan tetap terbawa saat pindah halaman -->
+                <p class="pagination-info" th:if="${totalPages > 1}"
+                   th:text="|Halaman ${currentPage} dari ${totalPages}|">Halaman 1 dari 1</p>
+
+                <nav class="pagination" th:if="${totalPages > 1}" aria-label="Navigasi halaman kategori">
+                    <span th:if="${currentPage <= 1}" class="pagination-btn disabled" aria-disabled="true">&larr; Sebelumnya</span>
+                    <a th:if="${currentPage > 1}" class="pagination-btn"
+                       th:href="@{/admin/dashboard-kategori(page=${currentPage - 1}, keyword=${keyword}, sort=${sort})}"
+                       aria-label="Halaman sebelumnya">&larr; Sebelumnya</a>
+
+                    <th:block th:each="item : ${pageItems}">
+                        <span th:if="${item == '...'}" class="pagination-dots" th:text="'&hellip;'">&hellip;</span>
+                        <a th:unless="${item == '...'}"
+                           class="pagination-btn"
+                           th:classappend="${item == currentPage} ? 'active'"
+                           th:href="@{/admin/dashboard-kategori(page=${item}, keyword=${keyword}, sort=${sort})}"
+                           th:text="${item}">1</a>
+                    </th:block>
+
+                    <span th:if="${currentPage >= totalPages}" class="pagination-btn disabled" aria-disabled="true">Berikutnya &rarr;</span>
+                    <a th:if="${currentPage < totalPages}" class="pagination-btn"
+                       th:href="@{/admin/dashboard-kategori(page=${currentPage + 1}, keyword=${keyword}, sort=${sort})}"
+                       aria-label="Halaman berikutnya">Berikutnya &rarr;</a>
+                </nav>
             </div>
         </div>
-
-        <script th:src="@{/js/admin/dashboard-kategori.js}"></script>
     </body>
 </html>

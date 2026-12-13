@@ -13,7 +13,6 @@ public class AdminUserRepository {
             rs.getInt("id"),
             rs.getString("username"),
             rs.getString("full_name"),
-            rs.getString("role"),
             rs.getInt("recipe_count")
     );
 
@@ -30,7 +29,7 @@ public class AdminUserRepository {
         String pattern = "%" + term + "%";
 
         String sql = """
-                SELECT u.id, u.username, u.full_name, u.role, COUNT(r.id) AS recipe_count
+                SELECT u.id, u.username, u.full_name, COUNT(r.id) AS recipe_count
                 FROM users u
                 LEFT JOIN recipes r ON r.user_id = u.id
                 WHERE LOWER(u.role) = 'user'

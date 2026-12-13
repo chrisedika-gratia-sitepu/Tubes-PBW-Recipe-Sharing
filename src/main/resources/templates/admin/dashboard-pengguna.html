@@ -24,7 +24,7 @@
                 </p>
 
                 <div class="table">
-                    <form class="search-sort" id="user-search-form" method="post"
+                    <form class="search-sort" method="post"
                           th:action="@{/admin/dashboard-pengguna}">
                         <div class="search-group">
                             <input type="search" name="keyword" id="cari-user-nama"
@@ -33,10 +33,11 @@
                             <button type="submit" class="btn-search">Cari</button>
                         </div>
                         <div class="sort">
-                            <select id="sort-nama">
-                                <option value="menaik">Menaik(A-Z)</option>
-                                <option value="menurun">Menurun(Z-A)</option>
+                            <select id="sort-nama" name="sort">
+                                <option value="menaik" th:selected="${sort == 'menaik'}">Menaik(A-Z)</option>
+                                <option value="menurun" th:selected="${sort == 'menurun'}">Menurun(Z-A)</option>
                             </select>
+                            <button type="submit" class="btn-search">Urutkan</button>
                         </div>
                     </form>
                     <div class="table-pengguna">
@@ -49,14 +50,14 @@
                                     <th></th>
                                 </tr>
                             </thead>
-                            <tbody id="user-table-body">
+                            <tbody>
                                 <tr th:if="${#lists.isEmpty(users)}">
                                     <td colspan="4" class="table-empty"
                                         th:text="${keyword != null and !#strings.isEmpty(keyword)} ? 'Tidak ada pengguna yang cocok.' : 'Belum ada pengguna terdaftar.'">
                                         Tidak ada pengguna yang cocok.
                                     </td>
                                 </tr>
-                                <tr th:each="user : ${users}" th:data-sort-value="${user.fullName}">
+                                <tr th:each="user : ${users}">
                                     <td th:text="${user.username}">username</td>
                                     <td th:text="${user.fullName}">Nama Lengkap</td>
                                     <td><span class="resep-count" th:text="${user.recipeCount}">0</span></td>
@@ -71,10 +72,32 @@
                         </table>
                     </div>
                 </div>
-                <div class="pagination" id="pagination-container"></div>
+
+                <!-- Paginasi: pencarian & urutan tetap terbawa saat pindah halaman -->
+                <p class="pagination-info" th:if="${totalPages > 1}"
+                   th:text="|Halaman ${currentPage} dari ${totalPages}|">Halaman 1 dari 1</p>
+
+                <nav class="pagination" th:if="${totalPages > 1}" aria-label="Navigasi halaman pengguna">
+                    <span th:if="${currentPage <= 1}" class="pagination-btn disabled" aria-disabled="true">&larr; Sebelumnya</span>
+                    <a th:if="${currentPage > 1}" class="pagination-btn"
+                       th:href="@{/admin/dashboard-pengguna(page=${currentPage - 1}, keyword=${keyword}, sort=${sort})}"
+                       aria-label="Halaman sebelumnya">&larr; Sebelumnya</a>
+
+                    <th:block th:each="item : ${pageItems}">
+                        <span th:if="${item == '...'}" class="pagination-dots" th:text="'&hellip;'">&hellip;</span>
+                        <a th:unless="${item == '...'}"
+                           class="pagination-btn"
+                           th:classappend="${item == currentPage} ? 'active'"
+                           th:href="@{/admin/dashboard-pengguna(page=${item}, keyword=${keyword}, sort=${sort})}"
+                           th:text="${item}">1</a>
+                    </th:block>
+
+                    <span th:if="${currentPage >= totalPages}" class="pagination-btn disabled" aria-disabled="true">Berikutnya &rarr;</span>
+                    <a th:if="${currentPage < totalPages}" class="pagination-btn"
+                       th:href="@{/admin/dashboard-pengguna(page=${currentPage + 1}, keyword=${keyword}, sort=${sort})}"
+                       aria-label="Halaman berikutnya">Berikutnya &rarr;</a>
+                </nav>
             </div>
         </div>
-
-        <script th:src="@{/js/admin/dashboard-pengguna.js}"></script>
     </body>
 </html>

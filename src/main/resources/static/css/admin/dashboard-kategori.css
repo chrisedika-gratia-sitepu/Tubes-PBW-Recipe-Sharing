@@ -264,6 +264,12 @@ h2 {
     background-color: var(--primary-dark);
 }
 
+.sort {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .sort select {
     padding: 0.625rem 1rem;
     border: 1px solid var(--border);
@@ -316,11 +322,25 @@ tr:hover td {
     padding: 1.5rem 1.25rem;
 }
 
+.pagination-info {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
 .pagination {
     margin-top: 1.5rem;
     display: flex;
     justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
+}
+
+.pagination-info + .pagination {
+    margin-top: 0;
 }
 
 .pagination-btn {
@@ -352,6 +372,12 @@ tr:hover td {
     cursor: not-allowed;
     opacity: 0.5;
     pointer-events: none;
+}
+
+.pagination-dots {
+    padding: 0.5rem 0.25rem;
+    color: var(--text-muted);
+    font-weight: 600;
 }
 
 .nav-arrow {

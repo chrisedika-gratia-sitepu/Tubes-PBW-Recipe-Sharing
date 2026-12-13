@@ -5,7 +5,6 @@ public record UserSummary(
         Integer id,
         String username,
         String fullName,
-        String role,
         int recipeCount
 ) {
 }
