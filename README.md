@@ -34,9 +34,9 @@ Admin memiliki halaman khusus untuk mengelola pengguna dan kategori.
 Tubes-PBW-Recipe-Sharing/
 ├── build.gradle.kts              # Konfigurasi build Gradle, dependency, dan versi Java
 ├── settings.gradle.kts           # Nama root project Gradle
-├── gradlew / gradlew.bat         # Gradle Wrapper (Linux/macOS & Windows)
+├── gradlew / gradlew.bat         # Gradle Wrapper 
 ├── gradle/                       # File wrapper Gradle
-├── README.md                     # Dokumentasi proyek (file ini)
+├── README.md                     # Dokumentasi proyek 
 ├── uploads/                      # Hasil upload foto resep saat aplikasi berjalan (gitignored)
 │   └── recipes/
 ├── storage/                      # Aset gambar tambahan; tidak dirujuk langsung oleh kode aplikasi
@@ -156,6 +156,6 @@ Tubes-PBW-Recipe-Sharing/
 | `static/images/` | Gambar statis: hero beranda, ilustrasi, dan `contoh-makan.jpeg` sebagai foto default resep. |
 | `static/uploads/recipes/` | Gambar resep contoh yang ikut di dalam aplikasi dan dilayani lewat `/uploads/recipes/...`. |
 
-> Catatan: halaman admin **tidak memakai file JavaScript** untuk pencarian, pengurutan, maupun paginasi. Semua diproses di `AdminController`.
+
 
 ---
