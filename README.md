@@ -24,7 +24,7 @@ Admin memiliki halaman khusus untuk mengelola pengguna dan kategori.
 ### Admin
 - Manajemen pengguna: cari, urutkan (A-Z / Z-A), paginasi 6 baris per halaman, dan hapus pengguna.
 - Manajemen kategori: tambah, hapus, cari, urutkan, paginasi, dan statistik "Kategori Terpopuler".
-- Seluruh proses pencarian, pengurutan, dan paginasi admin dilakukan di **controller (server-side)**, bukan JavaScript.
+- Seluruh proses pencarian, pengurutan, dan paginasi admin dilakukan di **controller (server-side)**, 
 
 ---
 
@@ -120,13 +120,6 @@ Tubes-PBW-Recipe-Sharing/
 
 ## Penjelasan `resources`
 
-### File SQL & konfigurasi
-
-| File | Fungsi |
-|---|---|
-| `application.properties` | Konfigurasi datasource PostgreSQL, Thymeleaf, cache resource, DevTools, dan batas ukuran upload. |
-| `Tabel_Query.sql` | Schema database: ekstensi (`citext`, `pg_trgm`), tabel `users`, `categories`, `recipes`, `recipe_categories`, index, dan trigger `updated_at`. |
-| `Data_dummy.sql` | Data contoh: akun admin/user, 10 kategori, 15 resep, dan relasi resep-kategori. |
 
 ### `templates/` (Thymeleaf)
 
